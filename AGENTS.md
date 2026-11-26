@@ -26,6 +26,7 @@ Herhangi bir dosya oluşturmadan, kod yazmadan veya teknik karar vermeden **ÖNC
 2. **Sıfır Sahte Veri Denetimi:** Her yeni UI ekranı eklediğinde backend bağlı değilse yalnızca **Ghost Loader / Skeleton Placeholder** kullan ve bunu `HANDOFF.md` → `Current State` & `Known Issues / Fake Data` altına yaz.
 3. **Değişiklik Sonrası Doğrulama:** Kod yazılan her oturumda etkilenen paketlerde `typecheck`, `lint`, `test` (ve Rust tarafında `cargo clippy`, `cargo test`) çalıştırılmadan görev tamamlandı sayılmaz.
 4. **Kullanıcı Manuel Test & Görsel Önizleme Kuralı:** Kullanıcının manuel olarak test etmesi gereken bir adım olduğunda veya masaüstü uygulaması (`apps/desktop`) / web sitesi (`apps/web`) görsel olarak incelenebilir yeni bir kilometre taşına ulaştığında, kullanıcıya **mutlaka haber ver ve adım adım nasıl açıp test edeceğini tarif et**.
+5. **Faz Geçişinde Karmaşıklık & Model Seviyesi Tavsiyesi:** Her yeni faza geçmeden önce, o fazın teknik karmaşıklığını ve güvenlik/ürün kritiklik seviyesini belirtip **Medium / High / Extreme** arasında somut model seviyesi tavsiyesi ver.
 
 ---
 
