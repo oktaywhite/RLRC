@@ -25,6 +25,7 @@ Herhangi bir dosya oluşturmadan, kod yazmadan veya teknik karar vermeden **ÖNC
 1. **Kilitli Kararları Tekrar Sorma:** `HANDOFF.md` → `Decisions Locked` ve `IMPLEMENTATION_PLAN.md` içinde kilitlenmiş kararları (stack, Epic uyumu, HWID kuralı, Windows-only, i18n vb.) yeniden sorgulama; doğrudan uygula.
 2. **Sıfır Sahte Veri Denetimi:** Her yeni UI ekranı eklediğinde backend bağlı değilse yalnızca **Ghost Loader / Skeleton Placeholder** kullan ve bunu `HANDOFF.md` → `Current State` & `Known Issues / Fake Data` altına yaz.
 3. **Değişiklik Sonrası Doğrulama:** Kod yazılan her oturumda etkilenen paketlerde `typecheck`, `lint`, `test` (ve Rust tarafında `cargo clippy`, `cargo test`) çalıştırılmadan görev tamamlandı sayılmaz.
+4. **Kullanıcı Manuel Test & Görsel Önizleme Kuralı:** Kullanıcının manuel olarak test etmesi gereken bir adım olduğunda veya masaüstü uygulaması (`apps/desktop`) / web sitesi (`apps/web`) görsel olarak incelenebilir yeni bir kilometre taşına ulaştığında, kullanıcıya **mutlaka haber ver ve adım adım nasıl açıp test edeceğini tarif et**.
 
 ---
 

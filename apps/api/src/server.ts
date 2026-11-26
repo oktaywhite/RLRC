@@ -1,5 +1,6 @@
 import cors from "@fastify/cors";
 import websocket from "@fastify/websocket";
+import { createDbClient, createDbPool, type DbClient } from "@rlrc/db";
 import {
   BRAND_CONFIG,
   HealthResponseSchema,
@@ -10,7 +11,10 @@ import {
 } from "@rlrc/shared-types";
 import Fastify, { type FastifyInstance } from "fastify";
 import { Redis } from "ioredis";
+import { registerAuthRoutes } from "./auth/routes.js";
 import type { ApiConfig } from "./config.js";
+
+export type PgPool = ReturnType<typeof createDbPool>;
 
 export interface ServerState {
   maintenanceMode: boolean;
@@ -20,6 +24,8 @@ export interface BuildServerResult {
   app: FastifyInstance;
   state: ServerState;
   redis: Redis | null;
+  db: DbClient | null;
+  pgPool: PgPool | null;
 }
 
 export async function buildServer(
@@ -46,6 +52,13 @@ export async function buildServer(
     });
   }
 
+  let pgPool: PgPool | null = null;
+  let db: DbClient | null = null;
+  if (config.DATABASE_URL) {
+    pgPool = createDbPool(config.DATABASE_URL);
+    db = createDbClient(pgPool);
+  }
+
   const allowedOrigins = config.API_CORS_ORIGINS.split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
@@ -57,6 +70,8 @@ export async function buildServer(
 
   await app.register(websocket);
 
+  registerAuthRoutes(app, config, db);
+
   app.get("/health", async () => {
     let redisStatus: "connected" | "disconnected" | "not_configured" =
       "not_configured";
@@ -65,8 +80,16 @@ export async function buildServer(
       redisStatus = redis.status === "ready" ? "connected" : "disconnected";
     }
 
-    const dbStatus: "connected" | "disconnected" | "not_configured" =
-      config.DATABASE_URL ? "disconnected" : "not_configured";
+    let dbStatus: "connected" | "disconnected" | "not_configured" =
+      "not_configured";
+    if (pgPool) {
+      try {
+        await pgPool.query("SELECT 1");
+        dbStatus = "connected";
+      } catch {
+        dbStatus = "disconnected";
+      }
+    }
 
     const payload = HealthResponseSchema.parse({
       status: state.maintenanceMode ? "maintenance" : "ok",
@@ -141,7 +164,10 @@ export async function buildServer(
     if (redis) {
       redis.disconnect();
     }
+    if (pgPool) {
+      await pgPool.end();
+    }
   });
 
-  return { app, state, redis };
+  return { app, state, redis, db, pgPool };
 }

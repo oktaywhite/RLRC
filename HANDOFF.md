@@ -8,13 +8,14 @@
 
 - **Proje / Çalışma Adı:** `RLRC` (`@rlrc/*`, `gg.rlrc.desktop` — placeholder; lansmanda `packages/shared-types/src/brand.config.ts` üzerinden değişecek)
 - **Amaç:** Rocket League (Windows 10/11 64-bit — Steam & Epic Games) için **EAC-uyumlu**, **Epic Community Tournament Guidelines uyumlu**, FACEIT tarzı profesyonel masaüstü rekabetçi platformu (2v2/3v3 Solo & Duo Queue, LiveKit Sesli Sohbet, Derin `.replay` Doğrulama, OpenSkill MMR, Çok Katmanlı Anti-Smurf/HWID Ban, Ops/Mod Admin Paneli, SaaS Premium & Dijital Ödül Mağazası).
-- **Mevcut Aşama:** **Faz 1.1 (Monorepo, Paylaşılan Paketler, Uygulama/Servis İskeletleri & CI) TAMAMLANDI** — **Sıradaki Görev: Faz 1.2 (Auth, Cross-Progression & Smurf Giriş Kapısı)** *(+ yerel ortamda Docker Desktop ve Visual Studio C++ Build Tools kurulumu)*.
-- **Depo / Git Durumu:** `main` dalında `git init` yapıldı; Faz 1.1 kodu + güncel `HANDOFF.md` yerel commit'te.
+- **Mevcut Aşama:** **Faz 1.2 (Auth, Cross-Progression & Smurf Giriş Kapısı) TAMAMLANDI** — **Sıradaki Görev: Faz 1.3 (5 Bileşenli Rust HWID/TPM, Ban Evasion & Ceza Motoru)**.
+- **Depo / Git Durumu:** `main` dalında `origin` → `https://github.com/oktaywhite/RLRC.git` bağlı; Faz 1.2 kodu + güncel `HANDOFF.md` yerel commit'te.
+- **Kullanıcı Tercihi (Kalıcı Kural — `AGENTS.md` §2.4):** Manuel test edilmesi gereken adımlarda veya `apps/desktop` / `apps/web` görsel olarak incelenebilir yeni bir kilometre taşına ulaştığında kullanıcıya **mutlaka haber ver ve adım adım açma/test tarifini paylaş**.
 - **Temel Dosyalar:**
   - `IMPLEMENTATION_PLAN.md` — v2 Tam Kapsam teknik, ürün, güvenlik, hukuk, reklam ve 4 fazlı yol haritası
   - `ROADMAP_FLOW.svg` — 4 fazlı, 20 adımlı 4K vektör akış diyagramı
   - `GEMINI.md` — Proje anayasası (WCAG AA >= 4.5:1, Sıfır Sahte Veri, EAC/Epic/KVKK kuralları)
-  - `AGENTS.md` — Zorunlu AI oturum başlangıç, bitiş/commit ve Context Hygiene protokolü
+  - `AGENTS.md` — Zorunlu AI oturum başlangıç, bitiş/commit, manuel test yönlendirme ve Context Hygiene protokolü
   - `.agents/skills/` — Kurulu **31 skill** (`ui-ux-pro-max-skill` 7 UI/UX + `gemini-security-skills` 24 Güvenlik/DevSecOps)
 
 ---
@@ -25,15 +26,15 @@
 |---|---|---|
 | Mimari, Ürün, Hukuk & 4 Fazlı Plan (`IMPLEMENTATION_PLAN.md`) | **Working (Done)** | Tüm kararlar kilitli, açık soru yok |
 | Görsel Yol Haritası (`ROADMAP_FLOW.svg`) | **Working (Done)** | 4 faz + 20 adım + çıkış kapıları hazır |
-| Yönetişim (`GEMINI.md`, `AGENTS.md`, `HANDOFF.md`) | **Working (Done)** | Anayasa, oturum protokolü ve devir-teslim aktif |
+| Yönetişim (`GEMINI.md`, `AGENTS.md`, `HANDOFF.md`) | **Working (Done)** | Anayasa, oturum protokolü, manuel test kuralı ve devir-teslim aktif |
 | Agent Skill Ekosistemi (`.agents/skills/`) | **Working (Done)** | 31/31 geçerli `SKILL.md` doğrulandı |
-| Monorepo & CI (`pnpm`, `turbo`, `Cargo.toml`, `eslint.config.mjs`, `.github/workflows/ci.yml`) | **Working (Done)** | 7 TS paketi + 2 Rust crate; TS build/typecheck/lint/test ve CI workflow hazır |
-| Paylaşılan Paketler (`@rlrc/shared-types`, `@rlrc/i18n`, `@rlrc/rating`, `@rlrc/db`) | **Working (Done)** | `brand.config.ts`, 6 WCAG AA tema (`tokens.css`), EN/TR çeviri + parite testi, OpenSkill Plackett-Luce + Duo High-MMR + Soft Reset, 21 tablolu Drizzle şeması & `infra/migrations/0000_exotic_peter_parker.sql` |
-| Yerel Altyapı (`infra/docker-compose.yml`, `.env.example`) | **Working (Verified)** | Postgres 16 (healthy), Redis 7 (healthy), RustFS S3/R2 (`9000`/`9001`) ve LiveKit dev ayakta; `pnpm db:migrate` ile 21 tablo PostgreSQL'e uygulandı |
-| API & WS Gateway (`apps/api` — Fastify) | **Working (Skeleton)** | `GET /health`, `GET /api/v1/meta`, `GET /ws` (`ping/pong`, `hydrate_request`), graceful shutdown/maintenance flag ve testler çalışıyor; Auth/Queue/Lobby iş mantığı Faz 1.2–1.4'te |
-| Desktop App (`apps/desktop` — Tauri v2 + React/TS/Tailwind) | **Placeholder (UI Shell)** | `RLRC` tipografik SVG monogram, SIL OFL 1.1 `@fontsource` fontları, canlı 5 Dark + 1 Light (`precision-light`) tema, EN/TR dil seçici, Streamer Mode anahtarı ve EAC-safe `src-tauri` iskeleti hazır. **Play / Lobby / Friends / Stats / Replays panelleri Ghost Loader / Skeleton Placeholder durumundadır** |
-| Web Portal & Ops Admin (`apps/web` — Next.js App Router) | **Placeholder (UI Shell)** | Responsive (`375px`–`1440px`), 6 tema & EN/TR seçicili üst bar, yasal feragatname. **Ana sayfa Leaderboard ve `/admin` Ops Konsolu (Kullanıcı/HWID, Aktif Lobiler, Denetim Günlüğü) Ghost Loader / Skeleton Placeholder durumundadır** |
-| Rust `.replay` Worker (`services/replay-worker` — `boxcars`) | **Working (Skeleton)** | `boxcars` + SHA-256 + Header vs. 30Hz Network Frame forgery çapraz doğrulama çekirdeği (`src/verifier.rs`) ve Redis Streams iskeleti hazır (`cargo fmt` + `cargo clippy -p rlrc-replay-worker --all-targets -- -D warnings` yeşil). R2 indirme + tam frame yürütme Faz 1.6'da |
+| Monorepo, Rust MSVC & CI (`pnpm`, `turbo`, `Cargo.toml`, `.github/workflows/ci.yml`) | **Working (Verified)** | 7 TS paketi (`22/22` test) + 2 Rust crate (`6/6` MSVC native test) yeşil |
+| Paylaşılan Paketler (`@rlrc/shared-types`, `@rlrc/i18n`, `@rlrc/rating`, `@rlrc/db`) | **Working (Verified)** | `brand.config.ts`, Auth DTO/Zod şemaları, 6 WCAG AA tema (`tokens.css`), EN/TR çeviri, OpenSkill Plackett-Luce, 21 tablolu Drizzle PostgreSQL şeması |
+| Yerel Altyapı (`infra/docker-compose.yml`, `.env`) | **Working (Running)** | Postgres 16 (healthy, 21 tablo migrated), Redis 7 (healthy), RustFS S3/R2 (`9000`/`9001`), LiveKit dev ayakta |
+| API & Auth (`apps/api` — Fastify) | **Working (Phase 1.2)** | `/health` (canlı DB/Redis kontrolü), `/ws` hydration, **Argon2id**, **HS256 JWT (15dk) + Rotating Refresh Token (30g + reuse tespiti)**, **Steam OpenID + ≥50 saat RL playtime kapısı**, **Epic OAuth Sandbox**, **Cross-Progression (1 Steam + 1 Epic)**, **Mock SMS (`000000`)**, `/api/v1/auth/me` |
+| Desktop App (`apps/desktop` — Tauri v2 + React/TS/Tailwind) | **Working Auth + Placeholder Game Views** | Canlı `/health` bağlantısı ve **Account** ekranında gerçek PostgreSQL'e bağlı 2 adımlı Kayıt / Giriş / Cross-Progression hesap bağlama çalışıyor; 6 tema + EN/TR + Streamer Mode aktif. **Play / Lobby / Friends / Stats / Replays panelleri Ghost Loader / Skeleton Placeholder durumundadır** |
+| Web Portal & Ops Admin (`apps/web` — Next.js App Router) | **Placeholder (UI Shell)** | Responsive (`375px`–`1440px`), 6 tema & EN/TR seçicili üst bar, yasal feragatname. **Ana sayfa Leaderboard (Faz 2.1) ve `/admin` Ops Konsolu (Faz 1.7) Ghost Loader / Skeleton Placeholder durumundadır** |
+| Rust `.replay` Worker (`services/replay-worker` — `boxcars`) | **Working (Skeleton)** | `boxcars` + SHA-256 + Header vs. 30Hz Network Frame forgery çapraz doğrulama çekirdeği (`4/4` Rust testi yeşil). R2 indirme + tam frame yürütme Faz 1.6'da |
 
 ---
 
@@ -43,9 +44,9 @@
   - `apps/desktop/src/App.tsx`: Queue başlatma (devre dışı, Faz 1.4), LiveKit Voice kartı (Faz 1.5), Replay Watcher kartı (Faz 1.6), Match Lobby / Friends & Party / Ratings & Stats ekranları.
   - `apps/web/src/app/page.tsx`: Season Leaderboard tablosu (Faz 1.7 / Faz 2.1).
   - `apps/web/src/app/admin/page.tsx`: User & HWID Lookup, Active Lobbies & Stuck Matches, Immutable Audit Log kartları (Faz 1.2 & Faz 1.7; yalnızca `LAUNCH_ACTIVE_REGIONS` sabit mimari konfigürasyonu gösterilir).
-- **Yerel Windows Geliştirme Ortamı Eksiği (Kullanıcı Kurulumu Gereken):**
-  1. **Visual Studio Build Tools ("Desktop development with C++"):** Makinede `link.exe` bulunmadığı için `stable-x86_64-pc-windows-msvc` ile native `.exe` linkleme (`cargo test --workspace` ve `tauri dev/build`) henüz lokal olarak çalıştırılamadı. *(Not: `stable-x86_64-pc-windows-gnu` tarafında da `dlltool.exe` için MinGW `as.exe` yok; Tauri v2 Windows için resmi önerilen yol **VS Build Tools C++ + `rustup default stable-x86_64-pc-windows-msvc`**.)*
-  2. **Türkçe Klasör Yolu Notu (`Masaüstü`):** `x86_64-pc-windows-gnu` bağlayıcısı `ü` içeren `target/` yollarında sorun çıkarabildiği için lokalde `CARGO_TARGET_DIR` değişkenini ASCII bir yola (ör. `%LOCALAPPDATA%\rlrc-cargo-target`) ayarlamak veya MSVC'ye geçmek gerekir.
+- **Faz 1.2 Bilinen Geçici Kapsam Notları:**
+  - `POST /api/v1/auth/dev/sandbox-onboard` yalnızca `NODE_ENV !== "production"` ve `EPIC_SANDBOX_MODE=true` iken aktiftir (canlı üretimde otomatik 404 döner).
+  - Desktop istemcisinde Refresh Token'ın Windows OS Keyring (`keyring` crate) ile kalıcı saklanması ve Email doğrulama linki (Resend) Faz 1.3 başında Tauri Rust HWID modülüyle birlikte sıkılaştırılacak.
 - **Harici Onay Bağımlılıkları (Faz 2'ye Kadar Bekleyen):**
   - Epic Account Services (EAS) Production OAuth için **Epic Developer Portal Brand Review** gerekecek (Faz 1 kapalı betada Sandbox + Steam OpenID ile ilerlenecek).
   - Windows SmartScreen uyarısız dağıtım için **Azure Trusted Signing** (Açık Beta / Faz 2.4).
@@ -54,24 +55,23 @@
 
 ## Next Up (Öncelik Sırası)
 
-1. **[P0 — Lokal Ortam Önkoşulu] Docker Desktop & MSVC C++ Build Tools:**
-   - Makinede **Docker Desktop** ve **Visual Studio Build Tools ("Desktop development with C++")** kurulduktan sonra `rustup default stable-x86_64-pc-windows-msvc` ile `cargo test --workspace` (6 Rust birim testi) ve `docker compose -f infra/docker-compose.yml up -d` + `pnpm db:migrate` doğrulanır.
-2. **[P0 — Faz 1.2] Auth, Cross-Progression & Smurf Giriş Kapısı:**
-   - `apps/api` içinde Steam OpenID + `IPlayerService/GetOwnedGames` (`appid=252950`, `≥50 saat` RL playtime zorunluluğu).
-   - Epic Games OAuth 2.0 (Sandbox) + tek RLRC hesabında **1 Steam + 1 Epic** Cross-Progression bağlama (`linked_accounts`).
-   - 2. Adım hesap tamamlama: unique `username` + Email doğrulama (**Resend**) + `Argon2id` şifre hash + 15dk Access JWT / 30g Rotating Refresh Token (`auth_sessions`) + Tauri Keyring entegrasyonu + Kapalı Beta Mock/Whitelist SMS doğrulama servisi.
-   - `apps/desktop` login/onboarding akışı (backend'e gerçek bağlanarak).
-3. **[P1 — Faz 1.3] Çok Katmanlı HWID/TPM Ban & Ceza Motoru:**
-   - Tauri Rust 5 bileşenli salted SHA-256 HWID/TPM modülü (`motherboard`, `disk`, `cpu`, `machine_guid`, `tpm`), `2+` bileşen eşleşmesinde otomatik `BAN_EVASION` blokajı, VPN/Datacenter ASN engeli + risk bayrağı, dodge/no-show/remake otomasyonu.
-4. **[P1 — Faz 1.4–1.7] Çekirdek Oyun Döngüsü & Ops Admin:**
-   - Queue/Sosyal/Party/Lobby/Streamer UX/Toast → LiveKit Team Voice (0 kayıt) → Tauri `.replay` watcher + R2/MinIO presigned upload + Rust `boxcars` 30Hz network frame derin doğrulama → OpenSkill MMR + `/admin` Ops Panel + Tauri Auto-Updater.
+1. **[P0 — Faz 1.3] Çok Katmanlı HWID/TPM Ban & Ceza Motoru:**
+   - `apps/desktop/src-tauri`: 5 bileşenli salted SHA-256 HWID/TPM modülü (`motherboard`, `disk`, `cpu`, `machine_guid`, `tpm`) + Tauri Windows Credential Manager (`keyring`) kalıcı refresh token saklama.
+   - `apps/api`: `device_fingerprints` kaydı, banlı cihazla **2+ bileşen eşleşmesinde otomatik `BAN_EVASION` blokajı**, VPN/Datacenter ASN engeli + risk bayrağı (IP tek başına oto-ban yok), kademeli Dodge (`5dk→15dk→1sa→24sa`) / No-Show (`30dk→2sa→12sa→72sa`) / Remake ceza servisi.
+2. **[P1 — Faz 1.4] Matchmaking, Sosyal, Party & Lobby Motoru:**
+   - Fastify WS Gateway (auto-reconnect + Redis state hydration + graceful shutdown), EU + NA-E aktif (`region_flags`), 2v2/3v3 party-matched kuyruk + Yüksek-MMR Duo kuralı, Arkadaşlık + Duo Party daveti/kodu, Lobi Chat, Streamer Mode, Windows Native Toast/Attention/Alarm.
+3. **[P1 — Faz 1.5] LiveKit Takım Sesli Sohbeti:**
+   - Otomatik takım odası + JWT token + global PTT + Local Mute + çoklu maç rapor eşiğiyle oto `voice_chat_mute` (**0 ses kaydı**).
+4. **[P1 — Faz 1.6] EAC-Güvenli Derin `.replay` Doğrulama Hattı:**
+   - Tauri `notify` watcher + `boxcars` ön-kontrol + RustFS/R2 presigned upload + Rust `replay-worker` (**Header + 30Hz Network Frame gol doğrulaması**, GUID, `UniqueId`, mutator, forgery alarmı).
+5. **[P1 — Faz 1.7] OpenSkill Rating + Temel Ops Admin Panel (`/admin`) + Tauri Auto-Updater.**
 
 ---
 
 ## Decisions Locked
 
 - **OS & Platform:** Sadece **Windows 10/11 (64-bit)**, PC-only (Steam & Epic Games), masaüstü istemci zorunlu.
-- **Tech Stack:** Tauri v2 (Rust + React/TS) · Fastify (TS API/WS) · Rust `replay-worker` (`boxcars`) · Next.js (Web/Admin) · PostgreSQL (Drizzle) · Redis · Cloudflare R2 · LiveKit Cloud · Paddle/Stripe MoR.
+- **Tech Stack:** Tauri v2 (Rust + React/TS) · Fastify (TS API/WS) · Rust `replay-worker` (`boxcars`) · Next.js (Web/Admin) · PostgreSQL (Drizzle) · Redis · Cloudflare R2 (lokalde RustFS) · LiveKit Cloud · Paddle/Stripe MoR.
 - **EAC & Replay Doğrulama:** Sıfır bellek erişimi (BakkesMod yok). Tauri `notify` ile yerel `.replay` izleme + Rust worker **Header + 30Hz Network Frame gol doğrulaması** + forgery tespitinde kalıcı ban bayrağı + *Match History* fallback.
 - **Oyun & Sezon:** Faz 1 ana mod **2v2 & 3v3** (BO1, Solo & Duo, Party-matched). Duo fark sınırı yok ama eşleşme **en yüksek MMR'lı oyuncuya** göre. OpenSkill (saf Win/Loss), sıfırdan başlangıç + 10 placement, Level 1–10. **3 aylık sezonlar** (yılda 4) + Soft Reset + **5 Re-Placement**; ödül için **min 30 maç**.
 - **Cold Start:** Mimari 6 bölgeye hazır (`region_flags`), lansmanda **EU + NA-E** aktif + canlı kuyruk sayacı.
@@ -89,10 +89,10 @@
 
 - **2026-11-26 (Oturum 1 — Mimari, Ürün, Hukuk, Marka & Yönetişim Kurulumu):**
   - `/grill-me` süreciyle 7 turda tüm ürün, EAC-uyumlu teknik mimari, Epic Games hukuki uyumu, Steam/Epic Auth & Playtime/SMS smurf kapısı, çok katmanlı HWID ban, iki aşamalı Admin Panel, EU-Central veritabanı/R2 lifecycle, reklam/sponsorluk, 3 aylık sezon/puan mağazası ve marka/tema kararları kilitlendi.
-  - `.agents/skills/` altına 31 skill (`ui-ux-pro-max-skill` + `gemini-security-skills`) kuruldu ve doğrulandı.
-  - `IMPLEMENTATION_PLAN.md` (v2), `ROADMAP_FLOW.svg`, `GEMINI.md`, `AGENTS.md` ve `HANDOFF.md` oluşturuldu.
-- **2026-11-26 (Oturum 2 — Faz 1.1 Monorepo, Paylaşılan Paketler, Uygulama/Servis İskeletleri & CI):**
-  - Yerel ortam kontrol edildi (`node v24.21.0`, `pnpm 10.34.9` kuruldu, `rustc/cargo 1.100.0`, `git 2.55.0`, `WebView2 158.x`; `docker` ve MSVC `link.exe` eksik olarak belgelendi). `git init -b main`, `.gitignore`, `.env.example`, `pnpm-workspace.yaml`, `turbo.json`, `Cargo.toml`, `eslint.config.mjs`, `infra/docker-compose.yml` ve `.github/workflows/ci.yml` oluşturuldu.
-  - Paylaşılan paketler kuruldu: `@rlrc/shared-types` (`brand.config.ts`, 6 WCAG AA tema `tokens.css`, Zod API/WS şemaları), `@rlrc/i18n` (`en-US` + `tr-TR`), `@rlrc/rating` (OpenSkill Plackett-Luce, High-MMR Duo, Level 1–10, Soft Reset), `@rlrc/db` (21 tablolu Drizzle şeması + `infra/migrations/0000_exotic_peter_parker.sql`).
-  - Uygulama ve servis iskeletleri kuruldu: `apps/api` (Fastify `/health`, `/api/v1/meta`, `/ws` hydration, graceful shutdown), `apps/desktop` (Tauri v2 + React/TS/Tailwind Precision Pro 6 tema + EN/TR + Ghost Loader / Skeleton Placeholder ekranlar + `src-tauri` EAC-safe replay path resolver & ikonlar), `apps/web` (Next.js App Router + `/admin` Ops Skeleton), `services/replay-worker` (Rust `boxcars` + Header vs. 30Hz Network Frame forgery çapraz doğrulama + Redis Streams iskeleti).
-  - **Doğrulama:** `pnpm build` (7/7), `pnpm typecheck` (7/7), `pnpm lint` (7/7), `pnpm test` (7 dosya / 17/17 test), `pnpm db:generate`, `cargo fmt --all -- --check` ve `cargo clippy -p rlrc-replay-worker --all-targets -- -D warnings` **YEŞİL**. Native `.exe` Rust linkleme (`cargo test --workspace`) makinede MSVC C++ Build Tools kurulduğunda çalıştırılacak.
+  - `.agents/skills/` altına 31 skill kuruldu; `IMPLEMENTATION_PLAN.md`, `ROADMAP_FLOW.svg`, `GEMINI.md`, `AGENTS.md` ve `HANDOFF.md` oluşturuldu.
+- **2026-11-26 (Oturum 2 — Faz 1.1 Monorepo, Docker/RustFS & Faz 1.2 Auth/Smurf Kapısı):**
+  - Faz 1.1 monorepo, paylaşılan 4 paket, `apps/api`, `apps/desktop` (Tauri v2), `apps/web` (Next.js), `services/replay-worker` (`boxcars`) ve `.github/workflows/ci.yml` kuruldu; `https://github.com/oktaywhite/RLRC.git` reposuna pushlandı.
+  - Docker Desktop + RustFS S3/R2 + Postgres 16 + Redis 7 + LiveKit dev ayağa kaldırıldı ve `pnpm db:migrate` (21 tablo) uygulandı.
+  - Visual Studio C++ Build Tools + `stable-x86_64-pc-windows-msvc` doğrulandı (`cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` 6/6 yeşil).
+  - **Faz 1.2 tamamlandı:** `@node-rs/argon2` (Argon2id), `jose` (HS256 JWT + audience ayrımı + 30g Rotating Refresh Token + reuse tespiti), Steam OpenID + ≥50 saat RL playtime kapısı, Epic OAuth Sandbox, Cross-Progression (1 Steam + 1 Epic), Mock SMS (`000000`) ve `apps/desktop` canlı Auth/Hesap UI bağlandı.
+  - **Doğrulama:** `pnpm build` (7/7), `pnpm typecheck` (7/7), `pnpm lint` (7/7), `pnpm test` (**22/22 test**), `cargo test --workspace` (**6/6 test**) **YEŞİL**.

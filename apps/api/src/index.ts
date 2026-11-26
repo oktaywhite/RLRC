@@ -1,5 +1,13 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { loadConfig } from "./config.js";
 import { buildServer } from "./server.js";
+
+// Load root .env automatically in local development (Node 24 native)
+const rootEnvPath = resolve(process.cwd(), "../../.env");
+if (existsSync(rootEnvPath) && typeof process.loadEnvFile === "function") {
+  process.loadEnvFile(rootEnvPath);
+}
 
 async function main() {
   const config = loadConfig();
@@ -11,7 +19,7 @@ async function main() {
     try {
       await redis.connect();
     } catch {
-      app.log.warn("Continuing without active Redis connection (local skeleton)");
+      app.log.warn("Continuing without active Redis connection");
     }
   }
 

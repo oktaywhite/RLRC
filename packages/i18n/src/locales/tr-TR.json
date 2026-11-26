@@ -76,5 +76,33 @@
     "SAM": "Guney Amerika (SAM)",
     "OCE": "Okyanusya (OCE)",
     "waitlist": "Bekleme Listesi"
+  },
+  "auth": {
+    "signInTitle": "Hesabina Giris Yap",
+    "registerTitle": "Hesap Kurulumunu Tamamla",
+    "step1Title": "1. Adim: Platform Kimligini Dogrula",
+    "step2Title": "2. Adim: Hesap Bilgilerini Olustur",
+    "steamButton": "Steam ile Devam Et (50sa+ zorunlu)",
+    "epicButton": "Epic ile Devam Et (SMS zorunlu)",
+    "identifierLabel": "Kullanici Adi veya E-posta",
+    "usernameLabel": "Kullanici Adi",
+    "emailLabel": "E-posta Adresi",
+    "passwordLabel": "Sifre (en az 10 karakter)",
+    "phoneLabel": "Telefon Numarasi (E.164, or. +905551234567)",
+    "smsCodeLabel": "SMS Dogrulama Kodu",
+    "signInButton": "Giris Yap",
+    "registerButton": "Hesabi Olustur",
+    "signOutButton": "Cikis Yap",
+    "switchToRegister": "Hesabin yok mu? Steam veya Epic dogrula",
+    "switchToLogin": "Zaten hesabin var mi? Giris yap",
+    "linkedAccountsTitle": "Bagli Platform Hesaplari (Cross-Progression)",
+    "linkSecondPlatform": "Ikinci Platformu Bagla",
+    "trustTierLabel": "Guven Seviyesi",
+    "sandboxHint": "Yerel Kapali Beta Sandbox: Steam icin >= 3000 dk (50sa) sure zorunlu; Epic icin Mock SMS kodu 000000.",
+    "playtimeLabel": "Dogrulanan Sure (dakika)",
+    "providerUidLabel": "Platform Hesap Kimligi",
+    "displayNameLabel": "Platform Gorunen Adi",
+    "verifyPlatformButton": "Kimligi Dogrula ve Devam Et",
+    "accountNav": "Hesap"
   }
 }

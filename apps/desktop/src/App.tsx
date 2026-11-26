@@ -3,14 +3,13 @@ import {
   DEFAULT_THEME_ID,
   LAUNCH_ACTIVE_REGIONS,
   THEMES,
+  type AuthSessionResponse,
+  type AuthUserDto,
   type GameMode,
   type RegionCode,
   type ThemeId,
 } from "@rlrc/shared-types";
-import {
-  SUPPORTED_LOCALES,
-  type SupportedLocale,
-} from "@rlrc/i18n";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@rlrc/i18n";
 import {
   BarChart3,
   EyeOff,
@@ -22,29 +21,67 @@ import {
   Settings,
   ShieldCheck,
   Swords,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AccountPanel } from "./components/AccountPanel";
 import { BrandMark } from "./components/BrandMark";
 import { SkeletonPanel } from "./components/SkeletonPanel";
+import { fetchHealth } from "./lib/api";
 
-type NavSection = "play" | "lobby" | "friends" | "stats" | "replays" | "settings";
+type NavSection =
+  | "play"
+  | "lobby"
+  | "friends"
+  | "stats"
+  | "replays"
+  | "account"
+  | "settings";
 
 export function App() {
   const { t, i18n } = useTranslation();
-  const [activeNav, setActiveNav] = useState<NavSection>("play");
+  const [activeNav, setActiveNav] = useState<NavSection>("account");
   const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [selectedRegion, setSelectedRegion] = useState<RegionCode>("EU");
   const [selectedMode, setSelectedMode] = useState<GameMode>("2v2");
   const [streamerMode, setStreamerMode] = useState(false);
+  const [apiConnected, setApiConnected] = useState<boolean>(false);
+  const [session, setSession] = useState<AuthSessionResponse | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    let active = true;
+    const probe = async () => {
+      try {
+        const health = await fetchHealth();
+        if (active) {
+          setApiConnected(health.status === "ok");
+        }
+      } catch {
+        if (active) {
+          setApiConnected(false);
+        }
+      }
+    };
+    void probe();
+    const timer = window.setInterval(() => void probe(), 15_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
   const handleLocaleChange = (nextLocale: SupportedLocale) => {
     void i18n.changeLanguage(nextLocale);
+  };
+
+  const handleUserUpdate = (user: AuthUserDto) => {
+    setSession((prev) => (prev ? { ...prev, user } : null));
   };
 
   const navItems: ReadonlyArray<{
@@ -57,6 +94,7 @@ export function App() {
     { id: "friends", label: t("nav.friends"), icon: Users },
     { id: "stats", label: t("nav.stats"), icon: BarChart3 },
     { id: "replays", label: t("nav.replays"), icon: FolderSearch },
+    { id: "account", label: t("auth.accountNav"), icon: UserCheck },
     { id: "settings", label: t("nav.settings"), icon: Settings },
   ];
 
@@ -76,7 +114,7 @@ export function App() {
         <BrandMark />
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Connection status badge (honest unwired state) */}
+          {/* Live API Health Indicator (never faked) */}
           <div
             className="flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium"
             style={{
@@ -87,11 +125,32 @@ export function App() {
           >
             <span
               className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: "var(--warning)" }}
+              style={{
+                backgroundColor: apiConnected
+                  ? "var(--success)"
+                  : "var(--warning)",
+              }}
               aria-hidden="true"
             />
-            <span>{t("status.disconnected")}</span>
+            <span>
+              {apiConnected ? t("status.connected") : t("status.disconnected")}
+            </span>
           </div>
+
+          {session && (
+            <button
+              type="button"
+              onClick={() => setActiveNav("account")}
+              className="rounded-md border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+              style={{
+                backgroundColor: "var(--accent-subtle)",
+                borderColor: "var(--border-strong)",
+                color: "var(--accent-text)",
+              }}
+            >
+              {session.user.username}
+            </button>
+          )}
 
           {/* Streamer Mode quick toggle */}
           <button
@@ -228,6 +287,14 @@ export function App() {
 
         {/* Primary Content Area */}
         <main className="flex-1 p-5 overflow-y-auto space-y-5">
+          {activeNav === "account" && (
+            <AccountPanel
+              session={session}
+              onSessionChange={setSession}
+              onUserUpdate={handleUserUpdate}
+            />
+          )}
+
           {activeNav === "play" && (
             <>
               <section
@@ -264,7 +331,6 @@ export function App() {
                   </span>
                 </div>
 
-                {/* Queue Controls (interactive configuration, disabled queue CTA until Phase 1.4) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <span
@@ -339,7 +405,10 @@ export function App() {
                   </div>
                 </div>
 
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t" style={{ borderColor: "var(--border)" }}>
+                <div
+                  className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t"
+                  style={{ borderColor: "var(--border)" }}
+                >
                   <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                     {t("status.unwiredDescription")}
                   </p>

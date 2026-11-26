@@ -76,5 +76,33 @@
     "SAM": "South America (SAM)",
     "OCE": "Oceania (OCE)",
     "waitlist": "Waitlist"
+  },
+  "auth": {
+    "signInTitle": "Sign in to your account",
+    "registerTitle": "Complete Account Setup",
+    "step1Title": "Step 1: Verify Platform Identity",
+    "step2Title": "Step 2: Create Credentials",
+    "steamButton": "Continue with Steam (50h+ required)",
+    "epicButton": "Continue with Epic (SMS required)",
+    "identifierLabel": "Username or Email",
+    "usernameLabel": "Username",
+    "emailLabel": "Email Address",
+    "passwordLabel": "Password (min 10 characters)",
+    "phoneLabel": "Phone Number (E.164, e.g. +905551234567)",
+    "smsCodeLabel": "SMS Verification Code",
+    "signInButton": "Sign In",
+    "registerButton": "Create Account",
+    "signOutButton": "Sign Out",
+    "switchToRegister": "Need an account? Verify Steam or Epic",
+    "switchToLogin": "Already registered? Sign in",
+    "linkedAccountsTitle": "Linked Platform Accounts (Cross-Progression)",
+    "linkSecondPlatform": "Link Secondary Platform",
+    "trustTierLabel": "Trust Tier",
+    "sandboxHint": "Local Closed Beta Sandbox: Steam requires >= 3000 min (50h) playtime; Epic requires Mock SMS code 000000.",
+    "playtimeLabel": "Verified Playtime (minutes)",
+    "providerUidLabel": "Platform Account ID",
+    "displayNameLabel": "Platform Display Name",
+    "verifyPlatformButton": "Verify Identity & Continue",
+    "accountNav": "Account"
   }
 }
