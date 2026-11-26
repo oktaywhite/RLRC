@@ -5,12 +5,12 @@
   },
   "themes": {
     "label": "Theme",
+    "obsidianMatte": "Obsidian Matte Glass",
     "carbonLime": "Midnight Carbon + Lime",
     "royalIndigo": "Royal Slate + Indigo",
     "carbonOrange": "Midnight Carbon + Orange",
-    "obsidianVolt": "Obsidian + Volt",
     "monochromeCrimson": "Monochrome + Crimson",
-    "precisionLight": "Precision Light (WCAG AA)"
+    "warmAlabaster": "Warm Alabaster Light"
   },
   "locale": {
     "label": "Language",
@@ -104,5 +104,23 @@
     "displayNameLabel": "Platform Display Name",
     "verifyPlatformButton": "Verify Identity & Continue",
     "accountNav": "Account"
+  },
+  "lobby": {
+    "stageTitle": "Competitive Matchmaking Lobby",
+    "partyHeader": "Active Party",
+    "slotLeader": "Party Leader",
+    "slotOpenDuo": "Open Duo Slot",
+    "slotMatchmade": "Matchmade Teammate",
+    "signInToPlay": "Sign in to link Steam / Epic and prepare your slot",
+    "openAccount": "Open Account",
+    "invitePending": "Party invites activate in Phase 1.4",
+    "matchmadeHint": "Balanced via OpenSkill MMR",
+    "findMatch": "FIND MATCH",
+    "queueInfoPending": "Live queue counter & estimated wait connect in Phase 1.4",
+    "formatSummary": "BO1 · 5m + OT · Free Entry · High-MMR Duo",
+    "voiceZeroRecording": "LiveKit Team Voice · Zero Recording",
+    "socialTitle": "Friends & Presence",
+    "socialOnline": "Online",
+    "socialOffline": "Offline"
   }
 }

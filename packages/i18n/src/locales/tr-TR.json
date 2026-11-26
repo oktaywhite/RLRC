@@ -5,12 +5,12 @@
   },
   "themes": {
     "label": "Tema",
+    "obsidianMatte": "Obsidian Matte Glass",
     "carbonLime": "Midnight Carbon + Lime",
     "royalIndigo": "Royal Slate + Indigo",
     "carbonOrange": "Midnight Carbon + Orange",
-    "obsidianVolt": "Obsidian + Volt",
     "monochromeCrimson": "Monochrome + Crimson",
-    "precisionLight": "Precision Light (WCAG AA)"
+    "warmAlabaster": "Warm Alabaster Acik"
   },
   "locale": {
     "label": "Dil",
@@ -104,5 +104,23 @@
     "displayNameLabel": "Platform Gorunen Adi",
     "verifyPlatformButton": "Kimligi Dogrula ve Devam Et",
     "accountNav": "Hesap"
+  },
+  "lobby": {
+    "stageTitle": "Rekabetci Eslestirme Lobisi",
+    "partyHeader": "Aktif Parti",
+    "slotLeader": "Parti Lideri",
+    "slotOpenDuo": "Acik Duo Slotu",
+    "slotMatchmade": "Eslestirilecek Takim Arkadasi",
+    "signInToPlay": "Slotunu hazirlamak icin Steam / Epic ile giris yap",
+    "openAccount": "Hesabi Ac",
+    "invitePending": "Parti davetleri Faz 1.4'te aktif olur",
+    "matchmadeHint": "OpenSkill MMR ile dengelenir",
+    "findMatch": "MAC BUL",
+    "queueInfoPending": "Canli kuyruk sayaci ve tahmini sure Faz 1.4'te baglanir",
+    "formatSummary": "BO1 · 5dk + OT · Ucretsiz Katilim · Yuksek-MMR Duo",
+    "voiceZeroRecording": "LiveKit Takim Sesi · Sifir Kayit",
+    "socialTitle": "Arkadaslar ve Durum",
+    "socialOnline": "Cevrimici",
+    "socialOffline": "Cevrimdisi"
   }
 }

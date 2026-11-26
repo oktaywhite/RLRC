@@ -1,32 +1,79 @@
 /* ==========================================================================
- * RLRC "Precision Pro" Semantic Design Tokens (WCAG AA >= 4.5:1)
- * 5 Dark Debug Palettes + 1 Light Mode (precision-light)
- * SIL OFL 1.1 Typography: Space Grotesk, Inter, JetBrains Mono
+ * RLRC Design Tokens — Obsidian Matte Glass (Default) + 4 Dark + Warm Alabaster Light
+ * Inspired by replaycoach MASTER.md (Calm Matte Monochrome + Hairline Borders)
+ * WCAG AA >= 4.5:1 | SIL OFL 1.1 Fonts | Zero Neon / Zero Decorative Gradients
  * ========================================================================== */
 
 :root {
-  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: 6px;
-  --radius-md: 8px;
+  --radius-md: 10px;
   --radius-lg: 12px;
 
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 }
 
-/* 1. Midnight Carbon + Lime (Default Candidate #1) */
+/* 1. Obsidian Matte Glass (Primary Default — replaycoach DNA) */
 :root,
+[data-theme="obsidian-matte"] {
+  color-scheme: dark;
+  --bg: #111113;
+  --bg-subtle: #161619;
+  --surface: rgba(24, 24, 28, 0.82);
+  --surface-solid: #18181c;
+  --surface-elevated: rgba(32, 32, 37, 0.92);
+  --surface-hover: rgba(42, 42, 48, 0.95);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+
+  --text-primary: #ececec;
+  --text-secondary: #a1a1aa;
+  --text-muted: #82828c;
+
+  --accent: #ececec;
+  --accent-hover: #d4d4d8;
+  --accent-foreground: #111113;
+  --accent-text: #ececec;
+  --accent-subtle: rgba(255, 255, 255, 0.07);
+
+  --secondary: #7c98b3;
+  --secondary-foreground: #111113;
+  --secondary-text: #8aa2b8;
+
+  /* Muted Semantic Tones (Low-Saturation Only) */
+  --tone-blue: #7c98b3;
+  --tone-blue-bg: rgba(124, 152, 179, 0.12);
+  --tone-orange: #c89d66;
+  --tone-orange-bg: rgba(200, 157, 102, 0.12);
+  --success: #6b9e78;
+  --success-bg: rgba(107, 158, 120, 0.13);
+  --warning: #c89d66;
+  --danger: #c97064;
+  --danger-bg: rgba(201, 112, 100, 0.13);
+  --info: #7c98b3;
+
+  --skeleton-base: rgba(255, 255, 255, 0.045);
+  --skeleton-highlight: rgba(255, 255, 255, 0.095);
+  --ghost-border: rgba(255, 255, 255, 0.07);
+}
+
+/* 2. Midnight Carbon + Lime */
 [data-theme="carbon-lime"] {
   color-scheme: dark;
   --bg: #0b0d12;
-  --surface: #131722;
+  --bg-subtle: #10141d;
+  --surface: rgba(19, 23, 34, 0.88);
+  --surface-solid: #131722;
   --surface-elevated: #1a2030;
   --surface-hover: #21283b;
   --border: #262e42;
   --border-strong: #37435e;
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
 
   --text-primary: #f3f5f9;
   --text-secondary: #a8b3c7;
@@ -42,24 +89,34 @@
   --secondary-foreground: #0b0d12;
   --secondary-text: #56c8ff;
 
+  --tone-blue: #56c8ff;
+  --tone-blue-bg: rgba(37, 182, 255, 0.12);
+  --tone-orange: #f5b82e;
+  --tone-orange-bg: rgba(245, 184, 46, 0.12);
   --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.12);
   --warning: #f5b82e;
   --danger: #ff4d67;
+  --danger-bg: rgba(255, 77, 103, 0.12);
   --info: #38bdf8;
 
   --skeleton-base: #1b2131;
   --skeleton-highlight: #262f45;
+  --ghost-border: #262e42;
 }
 
-/* 2. Royal Slate + Indigo & Gold (Candidate #2) */
+/* 3. Royal Slate + Indigo & Gold */
 [data-theme="royal-indigo"] {
   color-scheme: dark;
   --bg: #0b0e17;
-  --surface: #141929;
+  --bg-subtle: #101524;
+  --surface: rgba(20, 25, 41, 0.88);
+  --surface-solid: #141929;
   --surface-elevated: #1c2338;
   --surface-hover: #232c46;
   --border: #2a3350;
   --border-strong: #3c486e;
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
 
   --text-primary: #f4f6fb;
   --text-secondary: #aeb8d0;
@@ -75,24 +132,34 @@
   --secondary-foreground: #0b0e17;
   --secondary-text: #f5b82e;
 
+  --tone-blue: #7c98b3;
+  --tone-blue-bg: rgba(124, 152, 179, 0.12);
+  --tone-orange: #f5b82e;
+  --tone-orange-bg: rgba(245, 184, 46, 0.12);
   --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.12);
   --warning: #f5b82e;
   --danger: #ff556d;
+  --danger-bg: rgba(255, 85, 109, 0.12);
   --info: #60a5fa;
 
   --skeleton-base: #1c2338;
   --skeleton-highlight: #27304d;
+  --ghost-border: #2a3350;
 }
 
-/* 3. Midnight Carbon + Cyber Orange */
+/* 4. Midnight Carbon + Cyber Orange */
 [data-theme="carbon-orange"] {
   color-scheme: dark;
   --bg: #0b0d12;
-  --surface: #121620;
+  --bg-subtle: #10141c;
+  --surface: rgba(18, 22, 32, 0.88);
+  --surface-solid: #121620;
   --surface-elevated: #1a202e;
   --surface-hover: #22293b;
   --border: #262e40;
   --border-strong: #39445e;
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
 
   --text-primary: #f4f6fa;
   --text-secondary: #a8b2c6;
@@ -108,57 +175,34 @@
   --secondary-foreground: #0b0d12;
   --secondary-text: #56c8ff;
 
+  --tone-blue: #56c8ff;
+  --tone-blue-bg: rgba(37, 182, 255, 0.12);
+  --tone-orange: #ff8254;
+  --tone-orange-bg: rgba(255, 90, 31, 0.14);
   --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.12);
   --warning: #f5b82e;
   --danger: #ff4d67;
+  --danger-bg: rgba(255, 77, 103, 0.12);
   --info: #38bdf8;
 
   --skeleton-base: #1a202e;
   --skeleton-highlight: #252e42;
-}
-
-/* 4. Obsidian + Neon Volt */
-[data-theme="obsidian-volt"] {
-  color-scheme: dark;
-  --bg: #090a0f;
-  --surface: #12141d;
-  --surface-elevated: #1a1d2a;
-  --surface-hover: #222637;
-  --border: #252a3b;
-  --border-strong: #394058;
-
-  --text-primary: #f5f7fb;
-  --text-secondary: #adb5c9;
-  --text-muted: #8d96ad;
-
-  --accent: #d4ff00;
-  --accent-hover: #e1ff4d;
-  --accent-foreground: #090a0f;
-  --accent-text: #d4ff00;
-  --accent-subtle: rgba(212, 255, 0, 0.12);
-
-  --secondary: #00e599;
-  --secondary-foreground: #090a0f;
-  --secondary-text: #00e599;
-
-  --success: #00e599;
-  --warning: #f5b82e;
-  --danger: #ff4d67;
-  --info: #38bdf8;
-
-  --skeleton-base: #1a1d2a;
-  --skeleton-highlight: #252a3d;
+  --ghost-border: #262e40;
 }
 
 /* 5. Monochrome Pro + Crimson */
 [data-theme="monochrome-crimson"] {
   color-scheme: dark;
   --bg: #0a0a0c;
-  --surface: #141418;
+  --bg-subtle: #111115;
+  --surface: rgba(20, 20, 24, 0.88);
+  --surface-solid: #141418;
   --surface-elevated: #1c1c22;
   --surface-hover: #24242c;
   --border: #292933;
   --border-strong: #3e3e4d;
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
 
   --text-primary: #f7f7f9;
   --text-secondary: #b4b4c0;
@@ -174,66 +218,102 @@
   --secondary-foreground: #0a0a0c;
   --secondary-text: #f7f7f9;
 
+  --tone-blue: #7c98b3;
+  --tone-blue-bg: rgba(124, 152, 179, 0.12);
+  --tone-orange: #c89d66;
+  --tone-orange-bg: rgba(200, 157, 102, 0.12);
   --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.12);
   --warning: #f5b82e;
   --danger: #ff6b81;
+  --danger-bg: rgba(255, 46, 76, 0.14);
   --info: #7dd3fc;
 
   --skeleton-base: #1c1c22;
   --skeleton-highlight: #282831;
+  --ghost-border: #292933;
 }
 
-/* 6. Precision Light (WCAG AA >= 4.5:1) */
-[data-theme="precision-light"] {
+/* 6. Warm Alabaster Light (replaycoach Light DNA — WCAG AA >= 4.5:1) */
+[data-theme="warm-alabaster"] {
   color-scheme: light;
-  --bg: #f6f7fa;
-  --surface: #ffffff;
-  --surface-elevated: #eef1f6;
-  --surface-hover: #e5e9f2;
-  --border: #d5dce8;
-  --border-strong: #94a3b8;
+  --bg: #f7f7f5;
+  --bg-subtle: #efefec;
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-solid: #ffffff;
+  --surface-elevated: rgba(255, 255, 255, 0.96);
+  --surface-hover: #e8e8e4;
+  --border: rgba(24, 24, 27, 0.09);
+  --border-strong: rgba(24, 24, 27, 0.22);
+  --glass-shadow: 0 8px 24px rgba(24, 24, 27, 0.05);
 
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #475569;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #63636e;
 
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-foreground: #ffffff;
-  --accent-text: #1d4ed8;
-  --accent-subtle: rgba(29, 78, 216, 0.1);
+  --accent: #18181b;
+  --accent-hover: #27272a;
+  --accent-foreground: #fafafa;
+  --accent-text: #18181b;
+  --accent-subtle: rgba(24, 24, 27, 0.06);
 
-  --secondary: #0f172a;
+  --secondary: #4a6b82;
   --secondary-foreground: #ffffff;
-  --secondary-text: #0f172a;
+  --secondary-text: #4a6b82;
 
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #be123c;
-  --info: #0369a1;
+  --tone-blue: #4a6b82;
+  --tone-blue-bg: rgba(74, 107, 130, 0.11);
+  --tone-orange: #9c6b30;
+  --tone-orange-bg: rgba(156, 107, 48, 0.11);
+  --success: #3d7a4f;
+  --success-bg: rgba(61, 122, 79, 0.11);
+  --warning: #9c6b30;
+  --danger: #a84a3e;
+  --danger-bg: rgba(168, 74, 62, 0.11);
+  --info: #4a6b82;
 
-  --skeleton-base: #e2e8f0;
-  --skeleton-highlight: #eef2f7;
+  --skeleton-base: rgba(24, 24, 27, 0.055);
+  --skeleton-highlight: rgba(24, 24, 27, 0.11);
+  --ghost-border: rgba(24, 24, 27, 0.09);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes rlrc-skeleton-pulse {
-  0%,
-  100% {
-    background-color: var(--skeleton-base);
+.rlrc-glass {
+  background-color: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
+}
+
+@keyframes rlrc-ghost-shimmer {
+  0% {
+    background-position: 200% 0;
   }
-  50% {
-    background-color: var(--skeleton-highlight);
+  100% {
+    background-position: -200% 0;
   }
 }
 
 .rlrc-skeleton {
-  background-color: var(--skeleton-base);
-  animation: rlrc-skeleton-pulse 1.8s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: rlrc-ghost-shimmer 2.4s ease-in-out infinite;
   border-radius: var(--radius-sm);
+}
+
+.rlrc-ghost-surface {
+  background-color: var(--bg-subtle);
+  border: 1px dashed var(--ghost-border);
+  border-radius: var(--radius-md);
 }
 
 @media (prefers-reduced-motion: reduce) {

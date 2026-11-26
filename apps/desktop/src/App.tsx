@@ -1,7 +1,5 @@
 import {
-  BRAND_CONFIG,
   DEFAULT_THEME_ID,
-  LAUNCH_ACTIVE_REGIONS,
   THEMES,
   type AuthSessionResponse,
   type AuthUserDto,
@@ -22,27 +20,27 @@ import {
   ShieldCheck,
   Swords,
   UserCheck,
-  Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccountPanel } from "./components/AccountPanel";
 import { BrandMark } from "./components/BrandMark";
+import { LobbyStage } from "./components/LobbyStage";
 import { SkeletonPanel } from "./components/SkeletonPanel";
+import { SocialDock } from "./components/SocialDock";
 import { fetchHealth } from "./lib/api";
 
 type NavSection =
   | "play"
   | "lobby"
-  | "friends"
-  | "stats"
   | "replays"
+  | "stats"
   | "account"
   | "settings";
 
 export function App() {
   const { t, i18n } = useTranslation();
-  const [activeNav, setActiveNav] = useState<NavSection>("account");
+  const [activeNav, setActiveNav] = useState<NavSection>("play");
   const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [selectedRegion, setSelectedRegion] = useState<RegionCode>("EU");
   const [selectedMode, setSelectedMode] = useState<GameMode>("2v2");
@@ -84,47 +82,99 @@ export function App() {
     setSession((prev) => (prev ? { ...prev, user } : null));
   };
 
-  const navItems: ReadonlyArray<{
+  const topTabs: ReadonlyArray<{
+    id: NavSection;
+    label: string;
+    icon: typeof Play;
+    primary?: boolean;
+  }> = [
+    { id: "play", label: t("nav.play"), icon: Play, primary: true },
+    { id: "lobby", label: t("nav.lobby"), icon: Swords },
+    { id: "replays", label: t("nav.replays"), icon: FolderSearch },
+    { id: "stats", label: t("nav.stats"), icon: BarChart3 },
+  ];
+
+  const railItems: ReadonlyArray<{
     id: NavSection;
     label: string;
     icon: typeof Play;
   }> = [
     { id: "play", label: t("nav.play"), icon: Play },
     { id: "lobby", label: t("nav.lobby"), icon: Swords },
-    { id: "friends", label: t("nav.friends"), icon: Users },
-    { id: "stats", label: t("nav.stats"), icon: BarChart3 },
     { id: "replays", label: t("nav.replays"), icon: FolderSearch },
+    { id: "stats", label: t("nav.stats"), icon: BarChart3 },
     { id: "account", label: t("auth.accountNav"), icon: UserCheck },
-    { id: "settings", label: t("nav.settings"), icon: Settings },
   ];
 
   return (
     <div
-      className="min-h-screen flex flex-col"
+      className="h-screen w-screen flex flex-col overflow-hidden"
       style={{ backgroundColor: "var(--bg)", color: "var(--text-primary)" }}
     >
-      {/* Top Bar */}
+      {/* 1. Fixed Native Game Client Top Bar (52px) */}
       <header
-        className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3"
+        className="h-[52px] shrink-0 flex items-center justify-between gap-3 px-3.5 border-b"
         style={{
-          backgroundColor: "var(--surface)",
+          backgroundColor: "var(--surface-solid)",
           borderColor: "var(--border)",
         }}
       >
-        <BrandMark />
+        <div className="flex items-center gap-4 min-w-0">
+          <BrandMark compact />
 
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Live API Health Indicator (never faked) */}
+          {/* Primary Horizontal Game Tabs (LoL / Valorant / FACEIT style) */}
+          <nav aria-label="Primary game navigation" className="flex items-center gap-1">
+            {topTabs.map(({ id, label, icon: Icon, primary }) => {
+              const active = activeNav === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveNav(id)}
+                  aria-current={active ? "page" : undefined}
+                  className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors cursor-pointer"
+                  style={
+                    primary
+                      ? {
+                          backgroundColor: active
+                            ? "var(--accent)"
+                            : "var(--surface-elevated)",
+                          color: active
+                            ? "var(--accent-foreground)"
+                            : "var(--text-primary)",
+                          border: "1px solid var(--border-strong)",
+                        }
+                      : {
+                          backgroundColor: active
+                            ? "var(--accent-subtle)"
+                            : "transparent",
+                          color: active
+                            ? "var(--text-primary)"
+                            : "var(--text-secondary)",
+                        }
+                  }
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Right Utility Strip */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Live API Status Dot */}
           <div
-            className="flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium"
+            className="hidden sm:flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium"
             style={{
-              backgroundColor: "var(--surface-elevated)",
+              backgroundColor: "var(--bg-subtle)",
               borderColor: "var(--border)",
               color: "var(--text-secondary)",
             }}
           >
             <span
-              className="h-2 w-2 rounded-full"
+              className="h-1.5 w-1.5 rounded-full"
               style={{
                 backgroundColor: apiConnected
                   ? "var(--success)"
@@ -137,43 +187,29 @@ export function App() {
             </span>
           </div>
 
-          {session && (
-            <button
-              type="button"
-              onClick={() => setActiveNav("account")}
-              className="rounded-md border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
-              style={{
-                backgroundColor: "var(--accent-subtle)",
-                borderColor: "var(--border-strong)",
-                color: "var(--accent-text)",
-              }}
-            >
-              {session.user.username}
-            </button>
-          )}
-
-          {/* Streamer Mode quick toggle */}
+          {/* Streamer Mode Quick Toggle */}
           <button
             type="button"
             onClick={() => setStreamerMode((v) => !v)}
             aria-pressed={streamerMode}
-            className="flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+            title={t("desktop.streamerMode")}
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium cursor-pointer"
             style={{
               backgroundColor: streamerMode
-                ? "var(--accent-subtle)"
-                : "var(--surface-elevated)",
-              borderColor: streamerMode ? "var(--accent-text)" : "var(--border)",
-              color: streamerMode ? "var(--accent-text)" : "var(--text-secondary)",
+                ? "var(--tone-orange-bg)"
+                : "var(--bg-subtle)",
+              borderColor: streamerMode ? "var(--tone-orange)" : "var(--border)",
+              color: streamerMode ? "var(--tone-orange)" : "var(--text-secondary)",
             }}
           >
             <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t("desktop.streamerMode")}</span>
+            <span className="hidden md:inline">{t("desktop.streamerMode")}</span>
           </button>
 
-          {/* Live 5 Dark + 1 Light Theme Switcher */}
-          <label className="flex items-center gap-1.5 text-xs">
+          {/* Theme Switcher */}
+          <label className="flex items-center gap-1 text-[11px]">
             <Palette
-              className="h-3.5 w-3.5"
+              className="h-3.5 w-3.5 hidden sm:block"
               style={{ color: "var(--text-muted)" }}
               aria-hidden="true"
             />
@@ -182,9 +218,9 @@ export function App() {
               aria-label={t("themes.label")}
               value={theme}
               onChange={(e) => setTheme(e.target.value as ThemeId)}
-              className="rounded-md border px-2 py-1.5 text-xs font-medium cursor-pointer"
+              className="rounded-md border px-2 py-1 text-[11px] font-medium cursor-pointer"
               style={{
-                backgroundColor: "var(--surface-elevated)",
+                backgroundColor: "var(--bg-subtle)",
                 borderColor: "var(--border)",
                 color: "var(--text-primary)",
               }}
@@ -197,10 +233,10 @@ export function App() {
             </select>
           </label>
 
-          {/* Language Switcher (en-US / tr-TR) */}
-          <label className="flex items-center gap-1.5 text-xs">
+          {/* Language Switcher */}
+          <label className="flex items-center gap-1 text-[11px]">
             <Globe
-              className="h-3.5 w-3.5"
+              className="h-3.5 w-3.5 hidden sm:block"
               style={{ color: "var(--text-muted)" }}
               aria-hidden="true"
             />
@@ -211,358 +247,253 @@ export function App() {
               onChange={(e) =>
                 handleLocaleChange(e.target.value as SupportedLocale)
               }
-              className="rounded-md border px-2 py-1.5 text-xs font-medium cursor-pointer"
+              className="rounded-md border px-1.5 py-1 text-[11px] font-medium cursor-pointer"
               style={{
-                backgroundColor: "var(--surface-elevated)",
+                backgroundColor: "var(--bg-subtle)",
                 borderColor: "var(--border)",
                 color: "var(--text-primary)",
               }}
             >
               {SUPPORTED_LOCALES.map((loc) => (
                 <option key={loc} value={loc}>
-                  {t(`locale.${loc}`)}
+                  {loc === "en-US" ? "EN" : "TR"}
                 </option>
               ))}
             </select>
           </label>
+
+          {/* Account Trigger Pill */}
+          <button
+            type="button"
+            onClick={() => setActiveNav("account")}
+            className="rounded-md border px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+            style={{
+              backgroundColor:
+                activeNav === "account"
+                  ? "var(--accent)"
+                  : "var(--bg-subtle)",
+              borderColor: "var(--border-strong)",
+              color:
+                activeNav === "account"
+                  ? "var(--accent-foreground)"
+                  : "var(--text-primary)",
+            }}
+          >
+            {session ? session.user.username : t("auth.signInButton")}
+          </button>
         </div>
       </header>
 
-      {/* Main Workspace */}
-      <div className="flex flex-1 flex-col md:flex-row min-h-0">
-        {/* Sidebar Navigation */}
+      {/* 2. Main 3-Column Native App Body (Locked to remaining viewport height) */}
+      <div className="flex-1 min-h-0 flex overflow-hidden">
+        {/* Left Compact Icon Rail (56px — FACEIT style) */}
         <aside
-          className="w-full md:w-60 shrink-0 border-b md:border-b-0 md:border-r p-3 flex flex-col justify-between gap-4"
+          className="w-14 shrink-0 border-r py-3 flex flex-col items-center justify-between"
           style={{
-            backgroundColor: "var(--surface)",
+            backgroundColor: "var(--surface-solid)",
             borderColor: "var(--border)",
           }}
         >
-          <nav aria-label="Main navigation" className="space-y-1">
-            {navItems.map(({ id, label, icon: Icon }) => {
+          <div className="flex flex-col items-center gap-2">
+            {railItems.map(({ id, label, icon: Icon }) => {
               const active = activeNav === id;
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setActiveNav(id)}
+                  title={label}
+                  aria-label={label}
                   aria-current={active ? "page" : undefined}
-                  className="w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer text-left"
+                  className="h-9 w-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer border"
                   style={{
                     backgroundColor: active
-                      ? "var(--accent-subtle)"
+                      ? "var(--surface-elevated)"
                       : "transparent",
-                    color: active ? "var(--accent-text)" : "var(--text-secondary)",
-                    borderLeft: active
-                      ? "2px solid var(--accent-text)"
-                      : "2px solid transparent",
+                    borderColor: active
+                      ? "var(--border-strong)"
+                      : "transparent",
+                    color: active ? "var(--text-primary)" : "var(--text-muted)",
                   }}
                 >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                 </button>
               );
             })}
-          </nav>
+          </div>
 
-          {/* EAC Compliance & Legal Footer */}
-          <div
-            className="rounded-md border p-3 text-xs space-y-2"
-            style={{
-              backgroundColor: "var(--surface-elevated)",
-              borderColor: "var(--border)",
-              color: "var(--text-muted)",
-            }}
-          >
+          <div className="flex flex-col items-center gap-2">
             <div
-              className="flex items-center gap-1.5 font-semibold"
-              style={{ color: "var(--text-secondary)" }}
+              title="EAC-Safe Client (Zero Game Memory Access)"
+              className="h-8 w-8 rounded-lg flex items-center justify-center"
+              style={{ color: "var(--success)" }}
             >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>EAC-Safe Client</span>
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </div>
-            <p className="leading-relaxed">{t(BRAND_CONFIG.disclaimerKey)}</p>
+            <button
+              type="button"
+              onClick={() => setActiveNav("settings")}
+              title={t("nav.settings")}
+              aria-label={t("nav.settings")}
+              className="h-9 w-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer border"
+              style={{
+                backgroundColor:
+                  activeNav === "settings"
+                    ? "var(--surface-elevated)"
+                    : "transparent",
+                borderColor:
+                  activeNav === "settings"
+                    ? "var(--border-strong)"
+                    : "transparent",
+                color:
+                  activeNav === "settings"
+                    ? "var(--text-primary)"
+                    : "var(--text-muted)",
+              }}
+            >
+              <Settings className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
         </aside>
 
-        {/* Primary Content Area */}
-        <main className="flex-1 p-5 overflow-y-auto space-y-5">
-          {activeNav === "account" && (
-            <AccountPanel
-              session={session}
-              onSessionChange={setSession}
-              onUserUpdate={handleUserUpdate}
-            />
-          )}
-
+        {/* Center Stage */}
+        <main className="flex-1 min-w-0 h-full overflow-hidden">
           {activeNav === "play" && (
-            <>
-              <section
-                className="rounded-lg border p-5 space-y-4"
-                style={{
-                  backgroundColor: "var(--surface)",
-                  borderColor: "var(--border)",
-                }}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h1
-                      className="text-xl font-bold"
-                      style={{ color: "var(--text-primary)" }}
-                    >
-                      {t("desktop.queueTitle")}
-                    </h1>
-                    <p
-                      className="text-sm mt-1"
-                      style={{ color: "var(--text-secondary)" }}
-                    >
-                      {t("desktop.queueSubtitle")}
-                    </p>
-                  </div>
-                  <span
-                    className="rounded px-2.5 py-1 text-xs font-medium border"
-                    style={{
-                      backgroundColor: "var(--accent-subtle)",
-                      borderColor: "var(--border-strong)",
-                      color: "var(--accent-text)",
-                    }}
-                  >
-                    {t("status.unwiredBadge")}
-                  </span>
-                </div>
+            <LobbyStage
+              session={session}
+              selectedRegion={selectedRegion}
+              onSelectRegion={setSelectedRegion}
+              selectedMode={selectedMode}
+              onSelectMode={setSelectedMode}
+              streamerMode={streamerMode}
+              onOpenAccount={() => setActiveNav("account")}
+            />
+          )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <span
-                      className="block text-xs font-semibold uppercase tracking-wider"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      {t("desktop.regionLabel")}
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {LAUNCH_ACTIVE_REGIONS.map((region) => {
-                        const selected = selectedRegion === region;
-                        return (
-                          <button
-                            key={region}
-                            type="button"
-                            onClick={() => setSelectedRegion(region)}
-                            aria-pressed={selected}
-                            className="rounded-md border px-3 py-2 text-xs font-semibold cursor-pointer"
-                            style={{
-                              backgroundColor: selected
-                                ? "var(--accent)"
-                                : "var(--surface-elevated)",
-                              borderColor: selected
-                                ? "var(--accent)"
-                                : "var(--border)",
-                              color: selected
-                                ? "var(--accent-foreground)"
-                                : "var(--text-primary)",
-                            }}
-                          >
-                            {t(`regions.${region}`)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <span
-                      className="block text-xs font-semibold uppercase tracking-wider"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      {t("desktop.modeLabel")}
-                    </span>
-                    <div className="flex gap-2">
-                      {(["2v2", "3v3"] as const).map((mode) => {
-                        const selected = selectedMode === mode;
-                        return (
-                          <button
-                            key={mode}
-                            type="button"
-                            onClick={() => setSelectedMode(mode)}
-                            aria-pressed={selected}
-                            className="rounded-md border px-4 py-2 text-xs font-semibold font-mono-num cursor-pointer"
-                            style={{
-                              backgroundColor: selected
-                                ? "var(--accent)"
-                                : "var(--surface-elevated)",
-                              borderColor: selected
-                                ? "var(--accent)"
-                                : "var(--border)",
-                              color: selected
-                                ? "var(--accent-foreground)"
-                                : "var(--text-primary)",
-                            }}
-                          >
-                            {mode}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t"
-                  style={{ borderColor: "var(--border)" }}
-                >
-                  <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                    {t("status.unwiredDescription")}
-                  </p>
-                  <button
-                    type="button"
-                    disabled
-                    className="rounded-md px-4 py-2.5 text-sm font-semibold opacity-60 cursor-not-allowed"
-                    style={{
-                      backgroundColor: "var(--surface-elevated)",
-                      color: "var(--text-secondary)",
-                      border: "1px solid var(--border-strong)",
-                    }}
-                  >
-                    {t("desktop.queueButtonPending")}
-                  </button>
-                </div>
-              </section>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <SkeletonPanel
-                  title={t("desktop.voiceTitle")}
-                  description={t("desktop.voiceHint")}
-                  badge={t("status.unwiredBadge")}
-                  rows={2}
+          {activeNav !== "play" && (
+            <div className="h-full overflow-y-auto p-6">
+              {activeNav === "account" && (
+                <AccountPanel
+                  session={session}
+                  onSessionChange={setSession}
+                  onUserUpdate={handleUserUpdate}
                 />
-                <SkeletonPanel
-                  title={t("desktop.replayWatcherTitle")}
-                  description={t("desktop.replayWatcherHint")}
-                  badge={t("status.unwiredBadge")}
-                  rows={2}
-                />
-              </div>
-            </>
-          )}
+              )}
 
-          {activeNav === "lobby" && (
-            <SkeletonPanel
-              title={t("nav.lobby")}
-              description={t("status.unwiredDescription")}
-              badge={t("status.unwiredBadge")}
-              rows={4}
-            />
-          )}
-
-          {activeNav === "friends" && (
-            <SkeletonPanel
-              title={t("desktop.friendsTitle")}
-              description={t("desktop.friendsPending")}
-              badge={t("status.unwiredBadge")}
-              rows={4}
-            />
-          )}
-
-          {activeNav === "stats" && (
-            <SkeletonPanel
-              title={t("desktop.statsTitle")}
-              description={t("desktop.statsPending")}
-              badge={t("status.unwiredBadge")}
-              rows={4}
-            />
-          )}
-
-          {activeNav === "replays" && (
-            <SkeletonPanel
-              title={t("desktop.replayWatcherTitle")}
-              description={t("desktop.replayWatcherHint")}
-              badge={t("status.unwiredBadge")}
-              rows={3}
-            />
-          )}
-
-          {activeNav === "settings" && (
-            <section
-              className="rounded-lg border p-5 space-y-4"
-              style={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--border)",
-              }}
-            >
-              <h1
-                className="text-lg font-bold"
-                style={{ color: "var(--text-primary)" }}
-              >
-                {t("nav.settings")}
-              </h1>
-
-              <div className="space-y-3">
-                <div
-                  className="flex items-center justify-between gap-4 rounded-md border p-4"
-                  style={{
-                    backgroundColor: "var(--surface-elevated)",
-                    borderColor: "var(--border)",
-                  }}
-                >
-                  <div>
-                    <div className="text-sm font-semibold">
-                      {t("desktop.streamerMode")}
-                    </div>
-                    <p
-                      className="text-xs mt-0.5"
-                      style={{ color: "var(--text-secondary)" }}
-                    >
-                      {t("desktop.streamerModeHint")}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setStreamerMode((v) => !v)}
-                    aria-pressed={streamerMode}
-                    className="rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                    style={{
-                      backgroundColor: streamerMode
-                        ? "var(--accent)"
-                        : "var(--surface)",
-                      color: streamerMode
-                        ? "var(--accent-foreground)"
-                        : "var(--text-primary)",
-                      border: "1px solid var(--border-strong)",
-                    }}
-                  >
-                    {streamerMode ? "ON" : "OFF"}
-                  </button>
+              {activeNav === "lobby" && (
+                <div className="max-w-4xl">
+                  <SkeletonPanel
+                    title={t("nav.lobby")}
+                    description={t("status.unwiredDescription")}
+                    badge={t("status.unwiredBadge")}
+                    rows={4}
+                  />
                 </div>
+              )}
 
-                <div
-                  className="flex items-center justify-between gap-4 rounded-md border p-4"
-                  style={{
-                    backgroundColor: "var(--surface-elevated)",
-                    borderColor: "var(--border)",
-                  }}
-                >
-                  <div className="flex items-start gap-2.5">
-                    <Mic
-                      className="h-4 w-4 mt-0.5 shrink-0"
-                      style={{ color: "var(--accent-text)" }}
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <div className="text-sm font-semibold">
-                        {t("desktop.voiceTitle")}
+              {activeNav === "replays" && (
+                <div className="max-w-4xl">
+                  <SkeletonPanel
+                    title={t("desktop.replayWatcherTitle")}
+                    description={t("desktop.replayWatcherHint")}
+                    badge={t("status.unwiredBadge")}
+                    rows={3}
+                  />
+                </div>
+              )}
+
+              {activeNav === "stats" && (
+                <div className="max-w-4xl">
+                  <SkeletonPanel
+                    title={t("desktop.statsTitle")}
+                    description={t("desktop.statsPending")}
+                    badge={t("status.unwiredBadge")}
+                    rows={4}
+                  />
+                </div>
+              )}
+
+              {activeNav === "settings" && (
+                <section className="rlrc-glass max-w-2xl rounded-xl p-5 space-y-4">
+                  <h1 className="text-base font-semibold">
+                    {t("nav.settings")}
+                  </h1>
+
+                  <div className="space-y-3">
+                    <div
+                      className="flex items-center justify-between gap-4 rounded-lg border p-4"
+                      style={{
+                        backgroundColor: "var(--bg-subtle)",
+                        borderColor: "var(--border)",
+                      }}
+                    >
+                      <div>
+                        <div className="text-xs font-semibold">
+                          {t("desktop.streamerMode")}
+                        </div>
+                        <p
+                          className="text-xs mt-0.5"
+                          style={{ color: "var(--text-secondary)" }}
+                        >
+                          {t("desktop.streamerModeHint")}
+                        </p>
                       </div>
-                      <p
-                        className="text-xs mt-0.5"
-                        style={{ color: "var(--text-secondary)" }}
+                      <button
+                        type="button"
+                        onClick={() => setStreamerMode((v) => !v)}
+                        aria-pressed={streamerMode}
+                        className="rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer border"
+                        style={{
+                          backgroundColor: streamerMode
+                            ? "var(--accent)"
+                            : "var(--bg)",
+                          color: streamerMode
+                            ? "var(--accent-foreground)"
+                            : "var(--text-primary)",
+                          borderColor: "var(--border-strong)",
+                        }}
                       >
-                        {t("desktop.voiceHint")}
-                      </p>
+                        {streamerMode ? "ON" : "OFF"}
+                      </button>
+                    </div>
+
+                    <div
+                      className="flex items-start gap-2.5 rounded-lg border p-4"
+                      style={{
+                        backgroundColor: "var(--bg-subtle)",
+                        borderColor: "var(--border)",
+                      }}
+                    >
+                      <Mic
+                        className="h-4 w-4 mt-0.5 shrink-0"
+                        style={{ color: "var(--text-secondary)" }}
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <div className="text-xs font-semibold">
+                          {t("desktop.voiceTitle")}
+                        </div>
+                        <p
+                          className="text-xs mt-0.5"
+                          style={{ color: "var(--text-secondary)" }}
+                        >
+                          {t("desktop.voiceHint")}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            </section>
+                </section>
+              )}
+            </div>
           )}
         </main>
+
+        {/* Right Persistent Social & Voice Dock (272px — LoL / Valorant / FACEIT style) */}
+        <SocialDock
+          session={session}
+          apiConnected={apiConnected}
+          onOpenAccount={() => setActiveNav("account")}
+        />
       </div>
     </div>
   );

@@ -1,12 +1,12 @@
 import { z } from "zod";
 
 export const ThemeIdSchema = z.enum([
+  "obsidian-matte",
   "carbon-lime",
   "royal-indigo",
   "carbon-orange",
-  "obsidian-volt",
   "monochrome-crimson",
-  "precision-light",
+  "warm-alabaster",
 ]);
 
 export type ThemeId = z.infer<typeof ThemeIdSchema>;
@@ -20,9 +20,17 @@ export interface ThemeMeta {
   readonly swatchSecondary: string;
 }
 
-export const DEFAULT_THEME_ID: ThemeId = "carbon-lime";
+export const DEFAULT_THEME_ID: ThemeId = "obsidian-matte";
 
 export const THEMES: readonly ThemeMeta[] = [
+  {
+    id: "obsidian-matte",
+    mode: "dark",
+    labelKey: "themes.obsidianMatte",
+    swatchBg: "#111113",
+    swatchAccent: "#ECECEC",
+    swatchSecondary: "#7C98B3",
+  },
   {
     id: "carbon-lime",
     mode: "dark",
@@ -48,14 +56,6 @@ export const THEMES: readonly ThemeMeta[] = [
     swatchSecondary: "#25B6FF",
   },
   {
-    id: "obsidian-volt",
-    mode: "dark",
-    labelKey: "themes.obsidianVolt",
-    swatchBg: "#090A0F",
-    swatchAccent: "#D4FF00",
-    swatchSecondary: "#00E599",
-  },
-  {
     id: "monochrome-crimson",
     mode: "dark",
     labelKey: "themes.monochromeCrimson",
@@ -64,11 +64,11 @@ export const THEMES: readonly ThemeMeta[] = [
     swatchSecondary: "#FFFFFF",
   },
   {
-    id: "precision-light",
+    id: "warm-alabaster",
     mode: "light",
-    labelKey: "themes.precisionLight",
-    swatchBg: "#F6F7FA",
-    swatchAccent: "#1D4ED8",
-    swatchSecondary: "#0F172A",
+    labelKey: "themes.warmAlabaster",
+    swatchBg: "#F7F7F5",
+    swatchAccent: "#18181B",
+    swatchSecondary: "#4A6B82",
   },
 ] as const;

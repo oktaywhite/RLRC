@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="carbon-lime">
+    <html lang="en" data-theme="obsidian-matte">
       <body>
         <WebShell>{children}</WebShell>
       </body>

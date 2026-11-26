@@ -23,7 +23,7 @@ describe("@rlrc/shared-types", () => {
     const light = THEMES.filter((t) => t.mode === "light");
     expect(dark).toHaveLength(5);
     expect(light).toHaveLength(1);
-    expect(DEFAULT_THEME_ID).toBe("carbon-lime");
+    expect(DEFAULT_THEME_ID).toBe("obsidian-matte");
   });
 
   it("activates only EU and NA-E at cold-start launch", () => {
