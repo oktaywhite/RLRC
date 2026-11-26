@@ -29,7 +29,7 @@
 | Agent Skill Ekosistemi (`.agents/skills/`) | **Working (Done)** | 31/31 geçerli `SKILL.md` doğrulandı |
 | Monorepo & CI (`pnpm`, `turbo`, `Cargo.toml`, `eslint.config.mjs`, `.github/workflows/ci.yml`) | **Working (Done)** | 7 TS paketi + 2 Rust crate; TS build/typecheck/lint/test ve CI workflow hazır |
 | Paylaşılan Paketler (`@rlrc/shared-types`, `@rlrc/i18n`, `@rlrc/rating`, `@rlrc/db`) | **Working (Done)** | `brand.config.ts`, 6 WCAG AA tema (`tokens.css`), EN/TR çeviri + parite testi, OpenSkill Plackett-Luce + Duo High-MMR + Soft Reset, 21 tablolu Drizzle şeması & `infra/migrations/0000_exotic_peter_parker.sql` |
-| Yerel Altyapı (`infra/docker-compose.yml`, `.env.example`) | **Working (Config Ready)** | Postgres 16, Redis 7, MinIO + bucket init, LiveKit dev tanımlı (makinede Docker Desktop kurulunca `docker compose up -d` ile kalkar) |
+| Yerel Altyapı (`infra/docker-compose.yml`, `.env.example`) | **Working (Verified)** | Postgres 16 (healthy), Redis 7 (healthy), RustFS S3/R2 (`9000`/`9001`) ve LiveKit dev ayakta; `pnpm db:migrate` ile 21 tablo PostgreSQL'e uygulandı |
 | API & WS Gateway (`apps/api` — Fastify) | **Working (Skeleton)** | `GET /health`, `GET /api/v1/meta`, `GET /ws` (`ping/pong`, `hydrate_request`), graceful shutdown/maintenance flag ve testler çalışıyor; Auth/Queue/Lobby iş mantığı Faz 1.2–1.4'te |
 | Desktop App (`apps/desktop` — Tauri v2 + React/TS/Tailwind) | **Placeholder (UI Shell)** | `RLRC` tipografik SVG monogram, SIL OFL 1.1 `@fontsource` fontları, canlı 5 Dark + 1 Light (`precision-light`) tema, EN/TR dil seçici, Streamer Mode anahtarı ve EAC-safe `src-tauri` iskeleti hazır. **Play / Lobby / Friends / Stats / Replays panelleri Ghost Loader / Skeleton Placeholder durumundadır** |
 | Web Portal & Ops Admin (`apps/web` — Next.js App Router) | **Placeholder (UI Shell)** | Responsive (`375px`–`1440px`), 6 tema & EN/TR seçicili üst bar, yasal feragatname. **Ana sayfa Leaderboard ve `/admin` Ops Konsolu (Kullanıcı/HWID, Aktif Lobiler, Denetim Günlüğü) Ghost Loader / Skeleton Placeholder durumundadır** |
@@ -43,10 +43,9 @@
   - `apps/desktop/src/App.tsx`: Queue başlatma (devre dışı, Faz 1.4), LiveKit Voice kartı (Faz 1.5), Replay Watcher kartı (Faz 1.6), Match Lobby / Friends & Party / Ratings & Stats ekranları.
   - `apps/web/src/app/page.tsx`: Season Leaderboard tablosu (Faz 1.7 / Faz 2.1).
   - `apps/web/src/app/admin/page.tsx`: User & HWID Lookup, Active Lobbies & Stuck Matches, Immutable Audit Log kartları (Faz 1.2 & Faz 1.7; yalnızca `LAUNCH_ACTIVE_REGIONS` sabit mimari konfigürasyonu gösterilir).
-- **Yerel Windows Geliştirme Ortamı Eksikleri (Kullanıcı Kurulumu Gereken):**
+- **Yerel Windows Geliştirme Ortamı Eksiği (Kullanıcı Kurulumu Gereken):**
   1. **Visual Studio Build Tools ("Desktop development with C++"):** Makinede `link.exe` bulunmadığı için `stable-x86_64-pc-windows-msvc` ile native `.exe` linkleme (`cargo test --workspace` ve `tauri dev/build`) henüz lokal olarak çalıştırılamadı. *(Not: `stable-x86_64-pc-windows-gnu` tarafında da `dlltool.exe` için MinGW `as.exe` yok; Tauri v2 Windows için resmi önerilen yol **VS Build Tools C++ + `rustup default stable-x86_64-pc-windows-msvc`**.)*
-  2. **Docker Desktop:** `docker` komutu makinede kurulu değil; `infra/docker-compose.yml` hazır, Docker Desktop kurulunca yerel Postgres/Redis/MinIO/LiveKit ayağa kaldırılabilir.
-  3. **Türkçe Klasör Yolu Notu (`Masaüstü`):** `x86_64-pc-windows-gnu` bağlayıcısı `ü` içeren `target/` yollarında sorun çıkarabildiği için lokalde `CARGO_TARGET_DIR` değişkenini ASCII bir yola (ör. `%LOCALAPPDATA%\rlrc-cargo-target`) ayarlamak veya MSVC'ye geçmek gerekir.
+  2. **Türkçe Klasör Yolu Notu (`Masaüstü`):** `x86_64-pc-windows-gnu` bağlayıcısı `ü` içeren `target/` yollarında sorun çıkarabildiği için lokalde `CARGO_TARGET_DIR` değişkenini ASCII bir yola (ör. `%LOCALAPPDATA%\rlrc-cargo-target`) ayarlamak veya MSVC'ye geçmek gerekir.
 - **Harici Onay Bağımlılıkları (Faz 2'ye Kadar Bekleyen):**
   - Epic Account Services (EAS) Production OAuth için **Epic Developer Portal Brand Review** gerekecek (Faz 1 kapalı betada Sandbox + Steam OpenID ile ilerlenecek).
   - Windows SmartScreen uyarısız dağıtım için **Azure Trusted Signing** (Açık Beta / Faz 2.4).
