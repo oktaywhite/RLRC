@@ -38,9 +38,8 @@ Her anlamlı görev, kilometre taşı veya oturum bitiminde aşağıdaki 2 adım
    - Yeni eklenen geçici placeholder/bilinen sorunları `Known Issues / Fake Data` altına yaz; çözülenleri kaldır.
    - `Next Up (Öncelik Sırası)` listesini bir sonraki oturumun tam kalacağı yerden başlaması için güncelle.
    - `Session Log` bölümüne tarih (`YYYY-MM-DD`), yapılan iş özeti ve doğrulama sonucunu ekle.
-2. **Git Commit Kuralı:**
-   - Repo `git init` edildikten sonra, oturum sonunda değişen tüm kodlar **+ güncellenmiş `HANDOFF.md`** dosyası birlikte, net ve açıklayıcı bir commit mesajıyla (`feat(phase-1.1): ...` / `docs(handoff): ...`) commit edilir.
-   - **Not:** Kullanıcı açıkça istemedikçe uzak sunucuya (`git push`) gönderim yapma; yalnızca temiz yerel commit oluştur.
+2. **Git Commit & Otomatik Push Kuralı:**
+   - Her anlamlı kilometre taşı ve oturum sonunda tüm doğrulamalar (`typecheck`, `lint`, `test`, Rust `clippy`/`test`) yeşil geçtikten sonra değişen tüm kodlar **+ güncellenmiş `HANDOFF.md`** dosyası birlikte net bir commit mesajıyla (`feat(phase-1.3): ...` / `docs(handoff): ...`) commit edilir ve **`git push origin main` ile otomatik olarak GitHub (`origin`) reposuna gönderilir**.
 
 ---
 
