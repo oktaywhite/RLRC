@@ -1,5 +1,9 @@
+pub mod hwid;
+pub mod keystore;
 pub mod replay_paths;
 
+use hwid::{collect_device_hwid_hashes, HwidSnapshot};
+use keystore::{clear_refresh_token_os, load_refresh_token_os, save_refresh_token_os};
 use serde::Serialize;
 
 #[derive(Debug, Serialize)]
@@ -21,10 +25,36 @@ fn get_client_runtime_info() -> ClientRuntimeInfo {
     }
 }
 
+#[tauri::command]
+fn get_device_hwid_hashes() -> HwidSnapshot {
+    collect_device_hwid_hashes()
+}
+
+#[tauri::command]
+fn save_refresh_token(token: String) -> Result<(), String> {
+    save_refresh_token_os(&token).map_err(|err| err.to_string())
+}
+
+#[tauri::command]
+fn load_refresh_token() -> Result<Option<String>, String> {
+    load_refresh_token_os().map_err(|err| err.to_string())
+}
+
+#[tauri::command]
+fn clear_refresh_token() -> Result<(), String> {
+    clear_refresh_token_os().map_err(|err| err.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![get_client_runtime_info])
+        .invoke_handler(tauri::generate_handler![
+            get_client_runtime_info,
+            get_device_hwid_hashes,
+            save_refresh_token,
+            load_refresh_token,
+            clear_refresh_token
+        ])
         .run(tauri::generate_context!())
         .expect("error while running RLRC desktop application");
 }

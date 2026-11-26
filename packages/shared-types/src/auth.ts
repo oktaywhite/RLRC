@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AuthProviderSchema, TrustTierSchema, UserRoleSchema } from "./schemas.js";
+import { HwidFingerprintPayloadSchema } from "./security.js";
 
 export const STEAM_MIN_PLAYTIME_MINUTES = 3000; // 50 hours mandatory RL playtime
 
@@ -52,6 +53,7 @@ export const RegisterRequestSchema = z.object({
     .optional(),
   smsCode: z.string().trim().min(4).max(8).optional(),
   deviceLabel: z.string().trim().max(120).optional(),
+  hwid: HwidFingerprintPayloadSchema.optional(),
 });
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
 
@@ -59,6 +61,7 @@ export const LoginRequestSchema = z.object({
   identifier: z.string().trim().min(3).max(255),
   password: z.string().min(1).max(128),
   deviceLabel: z.string().trim().max(120).optional(),
+  hwid: HwidFingerprintPayloadSchema.optional(),
 });
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 

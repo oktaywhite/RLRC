@@ -122,5 +122,18 @@
     "socialTitle": "Arkadaslar ve Durum",
     "socialOnline": "Cevrimici",
     "socialOffline": "Cevrimdisi"
+  },
+  "security": {
+    "deviceIntegrityOk": "HWID Dogrulandi",
+    "deviceIntegrityPending": "Tarayici Onizleme (HWID Yok)",
+    "keyringActive": "OS Keyring Oturumu Aktif",
+    "sanctionBannerTitle": "Aktif Hesap Yaptirimi",
+    "banEvasionTitle": "Donanim Ban Ihlali Engellendi",
+    "cooldownActive": "Kuyruk Bekleme Cezasi Aktif",
+    "vpnBlocked": "VPN veya veri merkezi agi algilandi. Devam etmek icin VPN'i kapatin.",
+    "expiresAt": "Bitis",
+    "permanent": "Kalici",
+    "deviceFingerprintTitle": "Cihaz Butunlugu ve Keyring",
+    "deviceFingerprintHint": "5 donanim bileseni cihazinizda yerel olarak SHA-256 ile ozetlenir. Ham seri numaralari bilgisayarinizdan asla cikmaz."
   }
 }

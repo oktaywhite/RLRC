@@ -2,7 +2,9 @@ import {
   LAUNCH_ACTIVE_REGIONS,
   type AuthSessionResponse,
   type GameMode,
+  type HwidFingerprintPayload,
   type RegionCode,
+  type SecurityStatusResponse,
 } from "@rlrc/shared-types";
 import {
   CheckCircle2,
@@ -10,6 +12,7 @@ import {
   Lock,
   Mic,
   Plus,
+  ShieldAlert,
   ShieldCheck,
   Signal,
   UserPlus,
@@ -24,6 +27,9 @@ interface LobbyStageProps {
   selectedMode: GameMode;
   onSelectMode: (mode: GameMode) => void;
   streamerMode: boolean;
+  deviceHwid: HwidFingerprintPayload | null;
+  securityStatus: SecurityStatusResponse | null;
+  securityAlert: string | null;
   onOpenAccount: () => void;
 }
 
@@ -41,10 +47,14 @@ export function LobbyStage({
   selectedMode,
   onSelectMode,
   streamerMode,
+  deviceHwid,
+  securityStatus,
+  securityAlert,
   onOpenAccount,
 }: LobbyStageProps) {
   const { t } = useTranslation();
   const is3v3 = selectedMode === "3v3";
+  const activeSanction = securityStatus?.activeSanctions[0] ?? null;
 
   return (
     <div className="h-full flex flex-col overflow-hidden relative">
@@ -110,6 +120,35 @@ export function LobbyStage({
           <span className="hidden sm:inline">{t("lobby.queueInfoPending")}</span>
         </div>
       </div>
+
+      {/* Active Sanction / Security Alert Banner (Honest DB-backed state only) */}
+      {(activeSanction || securityAlert) && (
+        <div
+          role="alert"
+          className="relative z-10 shrink-0 px-8 py-2.5 border-b flex items-center justify-between gap-3 text-xs"
+          style={{
+            backgroundColor: "var(--danger-bg)",
+            borderColor: "var(--danger)",
+            color: "var(--danger)",
+          }}
+        >
+          <div className="flex items-center gap-2 font-medium">
+            <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {activeSanction
+                ? `${t("security.sanctionBannerTitle")} (${activeSanction.banType}): ${activeSanction.reason}`
+                : securityAlert}
+            </span>
+          </div>
+          {activeSanction && (
+            <span className="font-mono-num text-[11px] shrink-0">
+              {activeSanction.expiresAt
+                ? `${t("security.expiresAt")}: ${new Date(activeSanction.expiresAt).toLocaleString()}`
+                : t("security.permanent")}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Center Full-Scale 3-Slot Symmetrical Party Banner Arena (Leader Always Centered) */}
       <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center px-8 py-6 overflow-y-auto">
@@ -519,7 +558,7 @@ export function LobbyStage({
             }}
           >
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>EAC SAFE</span>
+            <span>{deviceHwid ? "EAC · HWID OK" : "EAC SAFE"}</span>
           </div>
           {streamerMode && (
             <div

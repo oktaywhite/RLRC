@@ -21,6 +21,13 @@ const EnvSchema = z.object({
     .string()
     .min(8)
     .default("dev-only-phone-hash-salt-change-in-prod"),
+  HWID_HASH_SALT: z
+    .string()
+    .min(8)
+    .default("dev-only-hwid-hash-salt-change-in-prod"),
+  BLOCKED_VPN_CIDRS: z.string().default(""),
+  BLOCKED_DATACENTER_CIDRS: z.string().default(""),
+  BLOCKED_DATACENTER_ASNS: z.string().default(""),
   STEAM_WEB_API_KEY: z.string().optional(),
   STEAM_OPENID_REALM: z.string().default("http://localhost:4000"),
   STEAM_OPENID_RETURN_URL: z

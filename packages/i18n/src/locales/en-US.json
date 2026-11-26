@@ -122,5 +122,18 @@
     "socialTitle": "Friends & Presence",
     "socialOnline": "Online",
     "socialOffline": "Offline"
+  },
+  "security": {
+    "deviceIntegrityOk": "HWID Verified",
+    "deviceIntegrityPending": "Browser Preview (No HWID)",
+    "keyringActive": "OS Keyring Session Active",
+    "sanctionBannerTitle": "Active Account Sanction",
+    "banEvasionTitle": "Hardware Ban Evasion Blocked",
+    "cooldownActive": "Queue Cooldown Active",
+    "vpnBlocked": "VPN or datacenter network detected. Disable VPN to continue.",
+    "expiresAt": "Expires",
+    "permanent": "Permanent",
+    "deviceFingerprintTitle": "Device Integrity & Keyring",
+    "deviceFingerprintHint": "5 hardware signals are SHA-256 hashed locally on your device. Raw serial numbers never leave your PC."
   }
 }

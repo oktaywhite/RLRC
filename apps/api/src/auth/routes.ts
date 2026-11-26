@@ -40,6 +40,16 @@ import {
   verifySteamOpenIdCallback,
   verifySteamPlaytime,
 } from "./providers.js";
+import {
+  checkIdentityOrHwidBanned,
+  getActiveUserSanctions,
+  recordAndVerifyDeviceHwid,
+} from "../security/hwid.js";
+import {
+  assessNetworkRisk,
+  parseAsnList,
+  parseCsvList,
+} from "../security/network.js";
 
 async function loadUserDto(
   db: DbClient,
@@ -109,7 +119,7 @@ async function issueSessionTokens(
   });
 }
 
-async function requireAuth(
+export async function requireAuth(
   req: FastifyRequest,
   reply: FastifyReply,
   config: ApiConfig
@@ -315,6 +325,35 @@ export function registerAuthRoutes(
 
     const normalizedEmail = parsed.data.email.toLowerCase();
 
+    // Network VPN / Datacenter entry guard (IP alone NEVER auto-bans)
+    const registerNet = assessNetworkRisk({
+      ipAddress: req.ip,
+      blockedVpnCidrs: parseCsvList(config.BLOCKED_VPN_CIDRS),
+      blockedDatacenterCidrs: parseCsvList(config.BLOCKED_DATACENTER_CIDRS),
+      blockedAsns: parseAsnList(config.BLOCKED_DATACENTER_ASNS),
+    });
+    if (registerNet.blockEntry) {
+      return reply.code(403).send({
+        code: "VPN_OR_DATACENTER_BLOCKED",
+        message:
+          registerNet.reason ??
+          "VPN or datacenter connections are blocked during registration",
+      });
+    }
+
+    // Check banned phone hash, provider UID, and 2+ component HWID Ban Evasion before signup
+    const banCheck = await checkIdentityOrHwidBanned(activeDb, config, {
+      providerUid: onboarding.providerUid,
+      phoneHash,
+      hwid: parsed.data.hwid,
+    });
+    if (banCheck.blocked) {
+      return reply.code(403).send({
+        code: banCheck.code,
+        message: banCheck.message,
+      });
+    }
+
     // Check uniqueness for username, email, phoneHash, and providerUid
     const existingProvider = await activeDb
       .select({ id: linkedAccounts.id })
@@ -393,6 +432,15 @@ export function registerAuthRoutes(
       return reply.code(500).send({ code: "USER_LOAD_FAILED" });
     }
 
+    if (parsed.data.hwid) {
+      await recordAndVerifyDeviceHwid(
+        activeDb,
+        config,
+        createdUserId,
+        parsed.data.hwid
+      );
+    }
+
     const session = await issueSessionTokens(activeDb, config, userDto, {
       deviceLabel: parsed.data.deviceLabel,
       ipAddress: req.ip,
@@ -449,6 +497,31 @@ export function registerAuthRoutes(
       return reply.code(500).send({ code: "USER_LOAD_FAILED" });
     }
 
+    const currentSanctions = await getActiveUserSanctions(activeDb, found.id);
+    if (currentSanctions.permanentlyBanned) {
+      return reply.code(403).send({
+        code: "ACCOUNT_BANNED",
+        message: "This account is permanently suspended",
+      });
+    }
+
+    if (parsed.data.hwid) {
+      const hwidCheck = await recordAndVerifyDeviceHwid(
+        activeDb,
+        config,
+        found.id,
+        parsed.data.hwid
+      );
+      if (hwidCheck.isBanEvasion) {
+        return reply.code(403).send({
+          code: "BAN_EVASION_DETECTED",
+          matchedComponentCount: hwidCheck.matchedComponents.length,
+          message:
+            "Hardware ban evasion detected (2+ device components matched an active ban)",
+        });
+      }
+    }
+
     return issueSessionTokens(activeDb, config, userDto, {
       deviceLabel: parsed.data.deviceLabel,
       ipAddress: req.ip,
@@ -499,6 +572,21 @@ export function registerAuthRoutes(
 
     if (sessionRow.expiresAt.getTime() < Date.now()) {
       return reply.code(401).send({ code: "REFRESH_TOKEN_EXPIRED" });
+    }
+
+    const refreshSanctions = await getActiveUserSanctions(
+      activeDb,
+      sessionRow.userId
+    );
+    if (refreshSanctions.permanentlyBanned) {
+      await activeDb
+        .update(authSessions)
+        .set({ revokedAt: new Date() })
+        .where(eq(authSessions.id, sessionRow.id));
+      return reply.code(403).send({
+        code: "ACCOUNT_BANNED",
+        message: "This account is permanently suspended",
+      });
     }
 
     await activeDb

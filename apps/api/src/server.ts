@@ -13,6 +13,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { Redis } from "ioredis";
 import { registerAuthRoutes } from "./auth/routes.js";
 import type { ApiConfig } from "./config.js";
+import { registerSecurityRoutes } from "./security/routes.js";
 
 export type PgPool = ReturnType<typeof createDbPool>;
 
@@ -71,6 +72,7 @@ export async function buildServer(
   await app.register(websocket);
 
   registerAuthRoutes(app, config, db);
+  registerSecurityRoutes(app, config, db);
 
   app.get("/health", async () => {
     let redisStatus: "connected" | "disconnected" | "not_configured" =

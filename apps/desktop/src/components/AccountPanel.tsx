@@ -1,5 +1,10 @@
-import type { AuthSessionResponse, AuthUserDto } from "@rlrc/shared-types";
-import { CheckCircle2, Link2, LogOut, ShieldAlert } from "lucide-react";
+import type {
+  AuthSessionResponse,
+  AuthUserDto,
+  HwidFingerprintPayload,
+  SecurityStatusResponse,
+} from "@rlrc/shared-types";
+import { CheckCircle2, KeyRound, Link2, LogOut, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -13,12 +18,20 @@ import {
 
 interface AccountPanelProps {
   session: AuthSessionResponse | null;
+  deviceHwid: HwidFingerprintPayload | null;
+  keyringBacked: boolean;
+  securityStatus: SecurityStatusResponse | null;
+  securityAlert: string | null;
   onSessionChange: (session: AuthSessionResponse | null) => void;
   onUserUpdate: (user: AuthUserDto) => void;
 }
 
 export function AccountPanel({
   session,
+  deviceHwid,
+  keyringBacked,
+  securityStatus,
+  securityAlert,
   onSessionChange,
   onUserUpdate,
 }: AccountPanelProps) {
@@ -63,6 +76,7 @@ export function AccountPanel({
         identifier,
         password: loginPassword,
         deviceLabel: "RLRC Windows Desktop",
+        hwid: deviceHwid ?? undefined,
       });
       onSessionChange(next);
     } catch (err) {
@@ -111,6 +125,7 @@ export function AccountPanel({
         phoneNumber: onboarding.requiresSms ? phoneNumber : undefined,
         smsCode: onboarding.requiresSms ? smsCode : undefined,
         deviceLabel: "RLRC Windows Desktop",
+        hwid: deviceHwid ?? undefined,
       });
       setOnboarding(null);
       onSessionChange(next);
@@ -323,7 +338,75 @@ export function AccountPanel({
             </form>
           )}
 
-          {error && (
+          {/* Device Integrity & Windows OS Keyring Status */}
+          <div
+            className="rounded-md border p-3.5 space-y-2"
+            style={{
+              backgroundColor: "var(--bg-subtle)",
+              borderColor: "var(--border)",
+            }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <ShieldCheck
+                  className="h-4 w-4"
+                  style={{
+                    color: deviceHwid ? "var(--success)" : "var(--text-muted)",
+                  }}
+                  aria-hidden="true"
+                />
+                <span>{t("security.deviceFingerprintTitle")}</span>
+              </div>
+              <div className="flex items-center gap-2 text-[11px] font-mono-num">
+                <span
+                  className="rounded border px-2 py-0.5"
+                  style={{
+                    borderColor: "var(--border-strong)",
+                    color: deviceHwid ? "var(--success)" : "var(--text-muted)",
+                  }}
+                >
+                  {deviceHwid
+                    ? `${t("security.deviceIntegrityOk")}${deviceHwid.tpmAvailable ? " · TPM" : ""}`
+                    : t("security.deviceIntegrityPending")}
+                </span>
+                {keyringBacked && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded border px-2 py-0.5"
+                    style={{
+                      borderColor: "var(--border-strong)",
+                      color: "var(--tone-blue)",
+                    }}
+                  >
+                    <KeyRound className="h-3 w-3" aria-hidden="true" />
+                    {t("security.keyringActive")}
+                  </span>
+                )}
+              </div>
+            </div>
+            <p className="text-[11px] leading-relaxed" style={{ color: "var(--text-muted)" }}>
+              {t("security.deviceFingerprintHint")}
+            </p>
+            {securityStatus && securityStatus.activeSanctions.length > 0 && (
+              <div
+                role="alert"
+                className="rounded border px-3 py-2 text-xs space-y-1"
+                style={{
+                  borderColor: "var(--danger)",
+                  backgroundColor: "var(--danger-bg)",
+                  color: "var(--danger)",
+                }}
+              >
+                <div className="font-semibold">{t("security.sanctionBannerTitle")}</div>
+                {securityStatus.activeSanctions.map((sanction) => (
+                  <div key={sanction.id} className="font-mono-num text-[11px]">
+                    [{sanction.banType}] {sanction.reason}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {(error || securityAlert) && (
             <div
               role="alert"
               className="flex items-center gap-2 rounded-md border px-3 py-2 text-xs"
@@ -333,7 +416,7 @@ export function AccountPanel({
               }}
             >
               <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{error}</span>
+              <span>{error ?? securityAlert}</span>
             </div>
           )}
         </section>
@@ -634,7 +717,7 @@ export function AccountPanel({
           </form>
         )}
 
-        {error && (
+        {(error || securityAlert) && (
           <div
             role="alert"
             className="flex items-center gap-2 rounded-md border px-3 py-2 text-xs"
@@ -644,7 +727,7 @@ export function AccountPanel({
             }}
           >
             <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
+            <span>{error ?? securityAlert}</span>
           </div>
         )}
       </section>

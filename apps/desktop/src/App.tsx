@@ -5,7 +5,9 @@ import {
   type AuthSessionResponse,
   type AuthUserDto,
   type GameMode,
+  type HwidFingerprintPayload,
   type RegionCode,
+  type SecurityStatusResponse,
   type ThemeId,
 } from "@rlrc/shared-types";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@rlrc/i18n";
@@ -31,7 +33,20 @@ import { BrandMark } from "./components/BrandMark";
 import { LobbyStage } from "./components/LobbyStage";
 import { SkeletonPanel } from "./components/SkeletonPanel";
 import { SocialDock } from "./components/SocialDock";
-import { fetchHealth } from "./lib/api";
+import {
+  ApiError,
+  fetchHealth,
+  fetchSecurityStatus,
+  refreshSession,
+  sendSecurityHeartbeat,
+} from "./lib/api";
+import {
+  clearRefreshTokenKeyring,
+  getDeviceHwidHashes,
+  isTauriRuntime,
+  loadRefreshTokenKeyring,
+  saveRefreshTokenKeyring,
+} from "./lib/tauriBridge";
 
 type NavSection =
   | "play"
@@ -50,10 +65,103 @@ export function App() {
   const [streamerMode, setStreamerMode] = useState(false);
   const [apiConnected, setApiConnected] = useState<boolean>(false);
   const [session, setSession] = useState<AuthSessionResponse | null>(null);
+  const [deviceHwid, setDeviceHwid] = useState<HwidFingerprintPayload | null>(
+    null
+  );
+  const [keyringBacked, setKeyringBacked] = useState(false);
+  const [securityStatus, setSecurityStatus] =
+    useState<SecurityStatusResponse | null>(null);
+  const [securityAlert, setSecurityAlert] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
+
+  // Native Tauri startup: collect locally SHA-256 hashed 5-component HWID & restore OS Keyring session
+  useEffect(() => {
+    let active = true;
+    const bootstrapNativeSecurity = async () => {
+      if (!isTauriRuntime()) return;
+
+      try {
+        const hwid = await getDeviceHwidHashes();
+        if (active && hwid) {
+          setDeviceHwid(hwid);
+        }
+      } catch {
+        // Non-fatal if OS probe fails; remains null without fake data
+      }
+
+      try {
+        const storedRefreshToken = await loadRefreshTokenKeyring();
+        if (!active || !storedRefreshToken) return;
+        const refreshed = await refreshSession(storedRefreshToken);
+        if (!active) return;
+        await saveRefreshTokenKeyring(refreshed.refreshToken);
+        setKeyringBacked(true);
+        setSession(refreshed);
+      } catch {
+        await clearRefreshTokenKeyring().catch(() => undefined);
+      }
+    };
+
+    void bootstrapNativeSecurity();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Whenever session changes, sync OS Keyring & verify HWID/sanctions against live API
+  useEffect(() => {
+    let active = true;
+    if (!session) {
+      setSecurityStatus(null);
+      setKeyringBacked(false);
+      return;
+    }
+
+    const syncSecurity = async () => {
+      if (isTauriRuntime()) {
+        try {
+          const saved = await saveRefreshTokenKeyring(session.refreshToken);
+          if (active) setKeyringBacked(saved);
+        } catch {
+          if (active) setKeyringBacked(false);
+        }
+      }
+
+      try {
+        const status = deviceHwid
+          ? await sendSecurityHeartbeat(
+              session.accessToken,
+              deviceHwid,
+              "RLRC Windows Desktop"
+            )
+          : await fetchSecurityStatus(session.accessToken);
+        if (active) {
+          setSecurityStatus(status);
+          setSecurityAlert(null);
+        }
+      } catch (err) {
+        if (!active) return;
+        if (err instanceof ApiError) {
+          setSecurityAlert(`${err.code}: ${err.message}`);
+          if (
+            err.code === "BAN_EVASION_DETECTED" ||
+            err.code === "ACCOUNT_BANNED"
+          ) {
+            await clearRefreshTokenKeyring().catch(() => undefined);
+            setSession(null);
+          }
+        }
+      }
+    };
+
+    void syncSecurity();
+    return () => {
+      active = false;
+    };
+  }, [session, deviceHwid]);
 
   useEffect(() => {
     let active = true;
@@ -79,6 +187,17 @@ export function App() {
 
   const handleLocaleChange = (nextLocale: SupportedLocale) => {
     void i18n.changeLanguage(nextLocale);
+  };
+
+  const handleSessionChange = (next: AuthSessionResponse | null) => {
+    if (!next) {
+      void clearRefreshTokenKeyring().catch(() => undefined);
+      setSecurityStatus(null);
+      setKeyringBacked(false);
+    } else {
+      setSecurityAlert(null);
+    }
+    setSession(next);
   };
 
   const handleUserUpdate = (user: AuthUserDto) => {
@@ -328,6 +447,9 @@ export function App() {
               selectedMode={selectedMode}
               onSelectMode={setSelectedMode}
               streamerMode={streamerMode}
+              deviceHwid={deviceHwid}
+              securityStatus={securityStatus}
+              securityAlert={securityAlert}
               onOpenAccount={() => setActiveNav("account")}
             />
           )}
@@ -337,7 +459,11 @@ export function App() {
               {activeNav === "account" && (
                 <AccountPanel
                   session={session}
-                  onSessionChange={setSession}
+                  deviceHwid={deviceHwid}
+                  keyringBacked={keyringBacked}
+                  securityStatus={securityStatus}
+                  securityAlert={securityAlert}
+                  onSessionChange={handleSessionChange}
                   onUserUpdate={handleUserUpdate}
                 />
               )}

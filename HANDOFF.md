@@ -8,7 +8,7 @@
 
 - **Proje / Çalışma Adı:** `RLRC` (`@rlrc/*`, `gg.rlrc.desktop` — placeholder; lansmanda `packages/shared-types/src/brand.config.ts` üzerinden değişecek)
 - **Amaç:** Rocket League (Windows 10/11 64-bit — Steam & Epic Games) için **EAC-uyumlu**, **Epic Community Tournament Guidelines uyumlu**, FACEIT tarzı profesyonel masaüstü rekabetçi platformu (2v2/3v3 Solo & Duo Queue, LiveKit Sesli Sohbet, Derin `.replay` Doğrulama, OpenSkill MMR, Çok Katmanlı Anti-Smurf/HWID Ban, Ops/Mod Admin Paneli, SaaS Premium & Dijital Ödül Mağazası).
-- **Mevcut Aşama:** **Faz 1.2 (Auth, Cross-Progression & Smurf Giriş Kapısı) TAMAMLANDI** — **Sıradaki Görev: Faz 1.3 (5 Bileşenli Rust HWID/TPM, Ban Evasion & Ceza Motoru)**.
+- **Mevcut Aşama:** **Faz 1.3 (5 Bileşenli Rust HWID/TPM, OS Keyring, Ban Evasion & Ceza Motoru) TAMAMLANDI** — **Sıradaki Görev: Faz 1.4 (Matchmaking, Sosyal, Party & Lobby Motoru)**.
 - **Depo / Git Durumu:** `main` dalında `origin` → `https://github.com/oktaywhite/RLRC.git` bağlı; doğrulanmış kilometre taşlarında **otomatik `git push origin main` aktif** (`AGENTS.md` §3).
 - **Kullanıcı Tercihi (Kalıcı Kural — `AGENTS.md` §2.4):** Manuel test edilmesi gereken adımlarda veya `apps/desktop` / `apps/web` görsel olarak incelenebilir yeni bir kilometre taşına ulaştığında kullanıcıya **mutlaka haber ver ve adım adım açma/test tarifini paylaş**.
 - **Temel Dosyalar:**
@@ -28,11 +28,11 @@
 | Görsel Yol Haritası (`ROADMAP_FLOW.svg`) | **Working (Done)** | 4 faz + 20 adım + çıkış kapıları hazır |
 | Yönetişim (`GEMINI.md`, `AGENTS.md`, `HANDOFF.md`) | **Working (Done)** | Anayasa, oturum protokolü, manuel test kuralı ve devir-teslim aktif |
 | Agent Skill Ekosistemi (`.agents/skills/`) | **Working (Done)** | 31/31 geçerli `SKILL.md` doğrulandı |
-| Monorepo, Rust MSVC & CI (`pnpm`, `turbo`, `Cargo.toml`, `.github/workflows/ci.yml`) | **Working (Verified)** | 7 TS paketi (`22/22` test) + 2 Rust crate (`6/6` MSVC native test) yeşil |
-| Paylaşılan Paketler (`@rlrc/shared-types`, `@rlrc/i18n`, `@rlrc/rating`, `@rlrc/db`) | **Working (Verified)** | `brand.config.ts`, Auth DTO/Zod şemaları, 6 WCAG AA tema (`tokens.css`), EN/TR çeviri, OpenSkill Plackett-Luce, 21 tablolu Drizzle PostgreSQL şeması |
+| Monorepo, Rust MSVC & CI (`pnpm`, `turbo`, `Cargo.toml`, `.github/workflows/ci.yml`) | **Working (Verified)** | 7 TS paketi (`27/27` test) + 2 Rust crate (`12/12` MSVC native test) yeşil |
+| Paylaşılan Paketler (`@rlrc/shared-types`, `@rlrc/i18n`, `@rlrc/rating`, `@rlrc/db`) | **Working (Verified)** | `brand.config.ts`, Auth & Security/HWID/Sanction Zod şemaları, 6 WCAG AA tema (`tokens.css`), EN/TR çeviri, OpenSkill Plackett-Luce, 21 tablolu Drizzle PostgreSQL şeması |
 | Yerel Altyapı (`infra/docker-compose.yml`, `.env`) | **Working (Running)** | Postgres 16 (healthy, 21 tablo migrated), Redis 7 (healthy), RustFS S3/R2 (`9000`/`9001`), LiveKit dev ayakta |
-| API & Auth (`apps/api` — Fastify) | **Working (Phase 1.2)** | `/health` (canlı DB/Redis kontrolü), `/ws` hydration, **Argon2id**, **HS256 JWT (15dk) + Rotating Refresh Token (30g + reuse tespiti)**, **Steam OpenID + ≥50 saat RL playtime kapısı**, **Epic OAuth Sandbox**, **Cross-Progression (1 Steam + 1 Epic)**, **Mock SMS (`000000`)**, `/api/v1/auth/me` |
-| Desktop App (`apps/desktop` — Tauri v2 + React/TS/Tailwind) | **Working Auth + Game Client Shell** | **`replaycoach` Obsidian Matte Glass** (`#111113` / `#F7F7F5` Warm Alabaster) tasarım diliyle **`100vh` 4 bölgeli FACEIT / Valorant / LoL lobi mimarisi** (Üst Oyun Barı + Sol İkon Rayı + Ortada Dikey Parti Kartlı `LobbyStage` & Alt Queue Dock + Sağda Sabit `SocialDock` Arkadaşlar & Voice paneli). Canlı `/health` ve **Account** Auth/Cross-Progression çalışıyor; Queue / Friends / Voice / Lobby / Stats / Replays alanları **Ghost Skeleton Placeholder** durumundadır |
+| API, Auth & Güvenlik Motoru (`apps/api` — Fastify) | **Working (Phase 1.3)** | `/health`, `/ws` hydration, **Argon2id**, **HS256 JWT + Rotating Refresh Token**, **Steam ≥50sa / Epic Sandbox / Cross-Progression / Mock SMS**, **Double-Salted 5-Bileşenli HWID (`device_fingerprints`)**, **2+ Bileşen Oto `BAN_EVASION` Blokajı**, **VPN/Datacenter CIDR+ASN Engeli (CGNAT-güvenli, IP oto-ban yok)**, **Kademeli Dodge/No-Show/Leaver/Remake/Wrong-Mutator Ceza Motoru**, `/api/v1/security/heartbeat` & `/api/v1/security/status` |
+| Desktop App (`apps/desktop` — Tauri v2 + React/TS/Tailwind) | **Working Auth + Native HWID/Keyring + Game Client Shell** | **`replaycoach` Obsidian Matte Glass** (`#111113` / `#F7F7F5` Warm Alabaster) **`100vh` 4 bölgeli FACEIT / Valorant / LoL lobi mimarisi** (3 simetrik slot, Parti Lideri ortada, ping slotlu bölge seçimi). Canlı `/health`, **Account Auth/Cross-Progression**, **Rust 5-bileşenli yerel SHA-256 HWID/TPM (`hwid.rs`)**, **Windows Credential Manager Keyring (`keystore.rs`) otomatik oturum yenileme**, HWID heartbeat ve canlı yaptırım/ceza uyarı bandı çalışıyor. Queue / Friends / Voice / Lobby / Stats / Replays alanları **Ghost Skeleton Placeholder** durumundadır |
 | Web Portal & Ops Admin (`apps/web` — Next.js App Router) | **Placeholder (UI Shell)** | Responsive (`375px`–`1440px`), 6 tema & EN/TR seçicili üst bar, yasal feragatname. **Ana sayfa Leaderboard (Faz 2.1) ve `/admin` Ops Konsolu (Faz 1.7) Ghost Loader / Skeleton Placeholder durumundadır** |
 | Rust `.replay` Worker (`services/replay-worker` — `boxcars`) | **Working (Skeleton)** | `boxcars` + SHA-256 + Header vs. 30Hz Network Frame forgery çapraz doğrulama çekirdeği (`4/4` Rust testi yeşil). R2 indirme + tam frame yürütme Faz 1.6'da |
 
@@ -44,9 +44,10 @@
   - `apps/desktop/src/App.tsx`: Queue başlatma (devre dışı, Faz 1.4), LiveKit Voice kartı (Faz 1.5), Replay Watcher kartı (Faz 1.6), Match Lobby / Friends & Party / Ratings & Stats ekranları.
   - `apps/web/src/app/page.tsx`: Season Leaderboard tablosu (Faz 1.7 / Faz 2.1).
   - `apps/web/src/app/admin/page.tsx`: User & HWID Lookup, Active Lobbies & Stuck Matches, Immutable Audit Log kartları (Faz 1.2 & Faz 1.7; yalnızca `LAUNCH_ACTIVE_REGIONS` sabit mimari konfigürasyonu gösterilir).
-- **Faz 1.2 Bilinen Geçici Kapsam Notları:**
+- **Faz 1.2 / 1.3 Bilinen Geçici Kapsam Notları:**
   - `POST /api/v1/auth/dev/sandbox-onboard` yalnızca `NODE_ENV !== "production"` ve `EPIC_SANDBOX_MODE=true` iken aktiftir (canlı üretimde otomatik 404 döner).
-  - Desktop istemcisinde Refresh Token'ın Windows OS Keyring (`keyring` crate) ile kalıcı saklanması ve Email doğrulama linki (Resend) Faz 1.3 başında Tauri Rust HWID modülüyle birlikte sıkılaştırılacak.
+  - Tarayıcı Vite önizlemesinde (`http://localhost:1420`) Tauri native runtime bulunmadığı için HWID ve Windows Credential Manager Keyring devre dışı kalır ve sahte veri üretmeden `Browser Preview (No HWID)` durumu gösterilir; tam HWID + Keyring testi için `cargo run -p rlrc-desktop` ile yerel Tauri penceresi açılır.
+  - Email doğrulama linki (Resend) prod SMTP/API anahtarı bağlandığında aktive edilecektir.
 - **Harici Onay Bağımlılıkları (Faz 2'ye Kadar Bekleyen):**
   - Epic Account Services (EAS) Production OAuth için **Epic Developer Portal Brand Review** gerekecek (Faz 1 kapalı betada Sandbox + Steam OpenID ile ilerlenecek).
   - Windows SmartScreen uyarısız dağıtım için **Azure Trusted Signing** (Açık Beta / Faz 2.4).
@@ -55,16 +56,13 @@
 
 ## Next Up (Öncelik Sırası)
 
-1. **[P0 — Faz 1.3] Çok Katmanlı HWID/TPM Ban & Ceza Motoru:**
-   - `apps/desktop/src-tauri`: 5 bileşenli salted SHA-256 HWID/TPM modülü (`motherboard`, `disk`, `cpu`, `machine_guid`, `tpm`) + Tauri Windows Credential Manager (`keyring`) kalıcı refresh token saklama.
-   - `apps/api`: `device_fingerprints` kaydı, banlı cihazla **2+ bileşen eşleşmesinde otomatik `BAN_EVASION` blokajı**, VPN/Datacenter ASN engeli + risk bayrağı (IP tek başına oto-ban yok), kademeli Dodge (`5dk→15dk→1sa→24sa`) / No-Show (`30dk→2sa→12sa→72sa`) / Remake ceza servisi.
-2. **[P1 — Faz 1.4] Matchmaking, Sosyal, Party & Lobby Motoru:**
-   - Fastify WS Gateway (auto-reconnect + Redis state hydration + graceful shutdown), EU + NA-E aktif (`region_flags`), 2v2/3v3 party-matched kuyruk + Yüksek-MMR Duo kuralı, Arkadaşlık + Duo Party daveti/kodu, Lobi Chat, Streamer Mode, Windows Native Toast/Attention/Alarm.
-3. **[P1 — Faz 1.5] LiveKit Takım Sesli Sohbeti:**
+1. **[P0 — Faz 1.4] Matchmaking, Sosyal, Party & Lobby Motoru:**
+   - Fastify WS Gateway (auto-reconnect + Redis state hydration + graceful shutdown), EU + NA-E aktif (`region_flags`) + gerçek bölgesel RTT ping ölçümü, 2v2/3v3 party-matched kuyruk + Yüksek-MMR Duo kuralı + Ready-Check (ceza motoruna bağlı), Arkadaşlık + Duo Party daveti/kodu, Lobi Chat, Streamer Mode, Windows Native Toast/Attention/Alarm.
+2. **[P1 — Faz 1.5] LiveKit Takım Sesli Sohbeti:**
    - Otomatik takım odası + JWT token + global PTT + Local Mute + çoklu maç rapor eşiğiyle oto `voice_chat_mute` (**0 ses kaydı**).
-4. **[P1 — Faz 1.6] EAC-Güvenli Derin `.replay` Doğrulama Hattı:**
+3. **[P1 — Faz 1.6] EAC-Güvenli Derin `.replay` Doğrulama Hattı:**
    - Tauri `notify` watcher + `boxcars` ön-kontrol + RustFS/R2 presigned upload + Rust `replay-worker` (**Header + 30Hz Network Frame gol doğrulaması**, GUID, `UniqueId`, mutator, forgery alarmı).
-5. **[P1 — Faz 1.7] OpenSkill Rating + Temel Ops Admin Panel (`/admin`) + Tauri Auto-Updater.**
+4. **[P1 — Faz 1.7] OpenSkill Rating + Temel Ops Admin Panel (`/admin`) + Tauri Auto-Updater.**
 
 ---
 
@@ -100,3 +98,9 @@
   - `https://github.com/oktaywhite/replaycoach` reposunun tasarım dili (`Obsidian Matte Glass` + `Warm Alabaster Light`, hairline kenarlıklar, monokrom aksiyonlar, düşük doygunluklu semantik tonlar, Ghost Shimmer) `@rlrc/shared-types/tokens.css` varsayılan teması yapıldı.
   - `apps/desktop` web sitesi hissiyatından çıkarılıp **`100vh` sabit 4 bölgeli oyun istemcisi mimarisine** (Üst Oyun Barı + Sol İkon Rayı + Dikey Parti Kartlı `LobbyStage` & Alt Queue Dock + Sağ Sabit `SocialDock`) geçirildi.
   - **Doğrulama:** `pnpm build`, `typecheck`, `lint`, `test` (22/22) yeşil → `origin/main` pushlandı.
+- **2026-11-26 (Oturum 3 — Faz 1.3 HWID/TPM, OS Keyring, Ban Evasion & Ceza Motoru):**
+  - `packages/shared-types/src/security.ts` & `packages/i18n`: HWID/Sanction/Penalty Zod şemaları ve EN/TR çeviri anahtarları eklendi.
+  - `apps/desktop/src-tauri`: EAC-güvenli read-only 5 bileşenli yerel SHA-256 HWID/TPM toplayıcısı (`src/hwid.rs` — ham seri numaraları asla IPC dışına çıkmaz) ve Windows Credential Manager Keyring (`src/keystore.rs`, `keyring` crate) eklendi.
+  - `apps/api/src/security/`: Server-peppered double-salted HWID + **2+ bileşen eşleşmesinde otomatik `BAN_EVASION`** (`hwid.ts`), CGNAT-güvenli VPN/Datacenter CIDR+ASN engeli + paylaşımlı IP moderatör inceleme bayrağı (`network.ts`), kademeli Dodge (`5dk→15dk→1sa→24sa`), No-Show/Leaver (`30dk→2sa→12sa→72sa`), 0–0 ≤60sn `REMAKE` ve yanlış mutator host ceza motoru (`penalties.ts`), `/api/v1/security/heartbeat` & `/api/v1/security/status` uç noktaları (`routes.ts`) ve Auth kayıt/giriş/refresh ban kapıları tamamlandı.
+  - `apps/desktop`: `tauriBridge.ts` üzerinden açılışta OS Keyring otomatik oturum yenileme, HWID heartbeat, `AccountPanel` cihaz bütünlüğü kartı ve `LobbyStage` canlı yaptırım uyarı bandı bağlandı.
+  - **Doğrulama:** `pnpm build` (7/7), `pnpm typecheck` (7/7), `pnpm lint` (7/7), `pnpm test` (**27/27 test**), `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (**12/12 Rust testi**, canlı Windows HWID testi dahil) **YEŞİL** → `origin/main` pushlandı.

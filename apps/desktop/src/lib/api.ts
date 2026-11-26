@@ -2,9 +2,11 @@ import type {
   AuthSessionResponse,
   AuthUserDto,
   HealthResponse,
+  HwidFingerprintPayload,
   LoginRequest,
   RegisterRequest,
   SandboxOnboardRequest,
+  SecurityStatusResponse,
 } from "@rlrc/shared-types";
 
 const API_BASE_URL =
@@ -88,6 +90,35 @@ export function logoutSession(refreshToken: string): Promise<{ ok: boolean }> {
   return requestJson("/api/v1/auth/logout", {
     method: "POST",
     body: JSON.stringify({ refreshToken }),
+  });
+}
+
+export function refreshSession(
+  refreshToken: string
+): Promise<AuthSessionResponse> {
+  return requestJson("/api/v1/auth/refresh", {
+    method: "POST",
+    body: JSON.stringify({ refreshToken }),
+  });
+}
+
+export function sendSecurityHeartbeat(
+  accessToken: string,
+  hwid: HwidFingerprintPayload,
+  deviceLabel?: string
+): Promise<SecurityStatusResponse> {
+  return requestJson("/api/v1/security/heartbeat", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ hwid, deviceLabel }),
+  });
+}
+
+export function fetchSecurityStatus(
+  accessToken: string
+): Promise<SecurityStatusResponse> {
+  return requestJson("/api/v1/security/status", {
+    headers: { Authorization: `Bearer ${accessToken}` },
   });
 }
 
