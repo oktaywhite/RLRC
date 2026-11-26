@@ -26,9 +26,9 @@ interface LobbyStageProps {
 }
 
 /**
- * FACEIT / Valorant / LoL-inspired viewport-locked competitive Party Lobby Stage
- * styled with replaycoach's Obsidian Matte Glass visual language.
- * Strictly zero fake players or fabricated queue numbers.
+ * Full-scale Valorant / LoL / FACEIT Party Lobby Stage
+ * Styled strictly with replaycoach's Obsidian Matte Glass tokens.
+ * Zero fake players, zero neon glow spam, full desktop client presence.
  */
 export function LobbyStage({
   session,
@@ -42,19 +42,328 @@ export function LobbyStage({
   const { t } = useTranslation();
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
-      {/* Top Mode & Region Control Bar */}
+    <div className="h-full flex flex-col overflow-hidden relative">
+      {/* Subtle Architectural Tactical Arena Backdrop (Low-Opacity Hairlines, Zero Neon) */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.045]"
+        viewBox="0 0 1200 760"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+      >
+        <rect x="60" y="40" width="1080" height="680" stroke="currentColor" strokeWidth="1.5" />
+        <line x1="600" y1="40" x2="600" y2="720" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="600" cy="380" r="110" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="600" cy="380" r="8" fill="currentColor" />
+        <rect x="60" y="210" width="140" height="340" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="1000" y="210" width="140" height="340" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+
+      {/* Top Arena Status Strip */}
       <div
-        className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 border-b"
+        className="relative z-10 shrink-0 flex items-center justify-between gap-4 px-8 py-4 border-b"
         style={{
           backgroundColor: "var(--bg-subtle)",
           borderColor: "var(--border)",
         }}
       >
-        <div className="flex flex-wrap items-center gap-4">
-          {/* Mode Segmented Control */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5">
+            <span
+              className="h-2.5 w-2.5 rounded-sm"
+              style={{ backgroundColor: "var(--tone-blue)" }}
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold tracking-[0.04em] uppercase">
+              {selectedMode} RANKED · {t(`regions.${selectedRegion}`)}
+            </h1>
+          </div>
+          <span
+            className="hidden xl:inline-block text-xs font-mono-num px-2.5 py-1 rounded border"
+            style={{
+              backgroundColor: "var(--bg)",
+              borderColor: "var(--border)",
+              color: "var(--text-secondary)",
+            }}
+          >
+            BO1 · 5:00 + OT
+          </span>
+        </div>
+
+        {/* Honest Live Queue Telemetry Skeleton */}
+        <div
+          className="flex items-center gap-3 rounded-lg border px-3.5 py-1.5 text-xs"
+          style={{
+            backgroundColor: "var(--bg)",
+            borderColor: "var(--border)",
+            color: "var(--text-muted)",
+          }}
+          aria-busy="true"
+        >
+          <span className="rlrc-skeleton h-3 w-14 inline-block" aria-hidden="true" />
+          <span className="hidden sm:inline">{t("lobby.queueInfoPending")}</span>
+        </div>
+      </div>
+
+      {/* Center Full-Scale Party Banner Arena */}
+      <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center px-8 py-6 overflow-y-auto">
+        <div
+          className={`w-full flex flex-wrap items-stretch justify-center gap-6 ${
+            selectedMode === "3v3" ? "max-w-[960px]" : "max-w-[660px]"
+          }`}
+        >
+          {/* PEDESTAL 1: Party Leader (Real Authenticated User or Sign-In Prompt) */}
+          <article
+            className="rlrc-glass flex-1 min-w-[260px] max-w-[300px] h-[420px] rounded-xl overflow-hidden flex flex-col justify-between"
+            style={{ borderColor: "var(--border-strong)" }}
+          >
+            {/* Top Team Banner Accent */}
+            <div
+              className="h-1.5 w-full"
+              style={{ backgroundColor: "var(--tone-blue)" }}
+            />
+
+            {/* Banner Header */}
+            <div className="px-5 pt-4 flex items-center justify-between">
+              <span
+                className="text-[11px] font-bold uppercase tracking-[0.12em]"
+                style={{ color: "var(--tone-blue)" }}
+              >
+                {t("lobby.slotLeader")}
+              </span>
+              {session ? (
+                <span
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold font-mono-num"
+                  style={{
+                    backgroundColor: "var(--success-bg)",
+                    color: "var(--success)",
+                  }}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  T{session.user.trustTier}
+                </span>
+              ) : (
+                <span
+                  className="text-[11px] font-mono-num uppercase"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  GUEST
+                </span>
+              )}
+            </div>
+
+            {/* Banner Center Crest */}
+            {session ? (
+              <div className="px-6 flex flex-col items-center text-center gap-4 my-auto">
+                <div
+                  className="h-24 w-24 rounded-2xl border-2 flex items-center justify-center text-3xl font-bold tracking-wider"
+                  style={{
+                    backgroundColor: "var(--bg-subtle)",
+                    borderColor: "var(--border-strong)",
+                    fontFamily: "var(--font-display)",
+                  }}
+                >
+                  {session.user.username.slice(0, 2).toUpperCase()}
+                </div>
+
+                <div>
+                  <div className="text-xl font-bold tracking-tight">
+                    {session.user.username}
+                  </div>
+                  <div
+                    className="text-xs mt-1 font-mono-num uppercase tracking-wider"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    UNRANKED · PHASE 1.7
+                  </div>
+                </div>
+
+                {/* Linked Steam / Epic Platform Pills */}
+                <div className="flex flex-wrap justify-center gap-2 pt-1">
+                  {session.user.linkedAccounts.map((acc) => (
+                    <span
+                      key={acc.id}
+                      className="rounded-md border px-2.5 py-1 text-[11px] font-semibold font-mono-num uppercase"
+                      style={{
+                        backgroundColor: "var(--bg-subtle)",
+                        borderColor: "var(--border-strong)",
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      {acc.provider}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="px-6 flex flex-col items-center text-center gap-4 my-auto">
+                <div
+                  className="h-24 w-24 rounded-2xl border border-dashed flex items-center justify-center"
+                  style={{
+                    backgroundColor: "var(--bg-subtle)",
+                    borderColor: "var(--border-strong)",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  <Users className="h-8 w-8" aria-hidden="true" />
+                </div>
+                <div className="space-y-1.5">
+                  <div className="text-base font-semibold">
+                    {t("auth.signInButton")}
+                  </div>
+                  <p
+                    className="text-xs leading-relaxed"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
+                    {t("lobby.signInToPlay")}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenAccount}
+                  className="w-full rounded-lg py-2.5 text-xs font-bold tracking-[0.08em] uppercase cursor-pointer transition-colors"
+                  style={{
+                    backgroundColor: "var(--accent)",
+                    color: "var(--accent-foreground)",
+                  }}
+                >
+                  {t("lobby.openAccount")}
+                </button>
+              </div>
+            )}
+
+            {/* Banner Footer Rating Well */}
+            <div
+              className="px-5 py-3.5 border-t flex items-center justify-between text-xs font-mono-num"
+              style={{
+                backgroundColor: "var(--bg-subtle)",
+                borderColor: "var(--border)",
+                color: "var(--text-muted)",
+              }}
+            >
+              <span>OPENSKILL MMR</span>
+              <span className="rlrc-skeleton h-3.5 w-16 inline-block" aria-hidden="true" />
+            </div>
+          </article>
+
+          {/* PEDESTAL 2: Open Duo Slot (Honest Phase 1.4 Placeholder) */}
+          <article className="rlrc-ghost-surface flex-1 min-w-[260px] max-w-[300px] h-[420px] flex flex-col justify-between overflow-hidden">
+            <div className="px-5 pt-5 flex items-center justify-between">
+              <span
+                className="text-[11px] font-bold uppercase tracking-[0.12em]"
+                style={{ color: "var(--text-muted)" }}
+              >
+                {t("lobby.slotOpenDuo")}
+              </span>
+              <span
+                className="text-[11px] font-mono-num"
+                style={{ color: "var(--text-muted)" }}
+              >
+                DUO
+              </span>
+            </div>
+
+            <div className="px-6 flex flex-col items-center text-center gap-4 my-auto">
+              <div
+                className="h-20 w-20 rounded-2xl border border-dashed flex items-center justify-center"
+                style={{
+                  borderColor: "var(--border-strong)",
+                  color: "var(--text-muted)",
+                }}
+              >
+                <UserPlus className="h-7 w-7" aria-hidden="true" />
+              </div>
+              <div className="space-y-1">
+                <div
+                  className="text-sm font-semibold"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  {t("lobby.slotOpenDuo")}
+                </div>
+                <p
+                  className="text-xs leading-relaxed"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {t("lobby.invitePending")}
+                </p>
+              </div>
+            </div>
+
+            <div
+              className="px-5 py-3.5 border-t flex items-center justify-between text-xs"
+              style={{
+                borderColor: "var(--border)",
+                color: "var(--text-muted)",
+              }}
+            >
+              <span className="font-mono-num">HIGH-MMR DUO</span>
+              <Plus className="h-4 w-4 opacity-50" aria-hidden="true" />
+            </div>
+          </article>
+
+          {/* PEDESTAL 3: Matchmade Fill Slot (Only in 3v3) */}
+          {selectedMode === "3v3" && (
+            <article className="rlrc-ghost-surface flex-1 min-w-[260px] max-w-[300px] h-[420px] flex flex-col justify-between overflow-hidden">
+              <div className="px-5 pt-5 flex items-center justify-between">
+                <span
+                  className="text-[11px] font-bold uppercase tracking-[0.12em]"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {t("lobby.slotMatchmade")}
+                </span>
+                <span
+                  className="text-[11px] font-mono-num"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  3V3 FILL
+                </span>
+              </div>
+
+              <div className="px-6 flex flex-col items-center text-center gap-4 my-auto">
+                <div className="rlrc-skeleton h-20 w-20 rounded-2xl" aria-hidden="true" />
+                <div className="space-y-1">
+                  <div
+                    className="text-sm font-semibold"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
+                    {t("lobby.slotMatchmade")}
+                  </div>
+                  <p
+                    className="text-xs leading-relaxed"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    {t("lobby.matchmadeHint")}
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className="px-5 py-3.5 border-t flex items-center justify-between text-xs font-mono-num"
+                style={{
+                  borderColor: "var(--border)",
+                  color: "var(--text-muted)",
+                }}
+              >
+                <span>AUTO BALANCE</span>
+                <span className="rlrc-skeleton h-3.5 w-14 inline-block" aria-hidden="true" />
+              </div>
+            </article>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Anchored Game Client Launch Bar (92px — Valorant / LoL / FACEIT style) */}
+      <div
+        className="relative z-10 shrink-0 h-[92px] px-7 border-t grid grid-cols-[1fr_auto_1fr] items-center gap-4"
+        style={{
+          backgroundColor: "var(--surface-solid)",
+          borderColor: "var(--border)",
+        }}
+      >
+        {/* Left: Tactile Mode + Region Launch Tiles */}
+        <div className="flex items-center gap-3 min-w-0">
           <div
-            className="inline-flex rounded-lg p-0.5 border"
+            className="inline-flex rounded-lg p-1 border"
             style={{
               backgroundColor: "var(--bg)",
               borderColor: "var(--border)",
@@ -70,7 +379,7 @@ export function LobbyStage({
                   type="button"
                   onClick={() => onSelectMode(mode)}
                   aria-pressed={active}
-                  className="rounded-md px-4 py-1.5 text-xs font-semibold font-mono-num transition-colors cursor-pointer"
+                  className="rounded-md px-3.5 py-2 text-xs font-bold font-mono-num transition-colors cursor-pointer"
                   style={{
                     backgroundColor: active ? "var(--accent)" : "transparent",
                     color: active
@@ -78,15 +387,18 @@ export function LobbyStage({
                       : "var(--text-secondary)",
                   }}
                 >
-                  {mode} RANKED
+                  {mode.toUpperCase()}
                 </button>
               );
             })}
           </div>
 
-          {/* Region Pills */}
           <div
-            className="inline-flex items-center gap-1.5"
+            className="hidden md:inline-flex rounded-lg p-1 border"
+            style={{
+              backgroundColor: "var(--bg)",
+              borderColor: "var(--border)",
+            }}
             role="group"
             aria-label={t("desktop.regionLabel")}
           >
@@ -98,14 +410,11 @@ export function LobbyStage({
                   type="button"
                   onClick={() => onSelectRegion(region)}
                   aria-pressed={active}
-                  className="rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                  className="rounded-md px-3 py-2 text-xs font-bold font-mono-num transition-colors cursor-pointer"
                   style={{
                     backgroundColor: active
                       ? "var(--surface-elevated)"
                       : "transparent",
-                    borderColor: active
-                      ? "var(--border-strong)"
-                      : "var(--border)",
                     color: active
                       ? "var(--text-primary)"
                       : "var(--text-muted)",
@@ -118,324 +427,64 @@ export function LobbyStage({
           </div>
         </div>
 
-        {/* Honest Live Queue Telemetry Placeholder (Phase 1.4) */}
-        <div
-          className="flex items-center gap-2.5 rounded-md border px-3 py-1.5 text-[11px]"
-          style={{
-            backgroundColor: "var(--bg)",
-            borderColor: "var(--border)",
-            color: "var(--text-muted)",
-          }}
-          aria-busy="true"
-        >
-          <span className="rlrc-skeleton h-2.5 w-12 inline-block" aria-hidden="true" />
-          <span>{t("lobby.queueInfoPending")}</span>
-        </div>
-      </div>
-
-      {/* Center Party Pedestal Arena (Valorant / LoL / FACEIT Player Cards) */}
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-6 py-6 overflow-y-auto">
-        <div className="w-full max-w-4xl space-y-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <p
-                className="text-[11px] font-medium uppercase tracking-[0.08em]"
-                style={{ color: "var(--text-muted)" }}
-              >
-                {t("lobby.partyHeader")} · {selectedMode} · {t(`regions.${selectedRegion}`)}
-              </p>
-              <h1 className="text-lg font-semibold tracking-tight mt-0.5">
-                {t("lobby.stageTitle")}
-              </h1>
-            </div>
-            <span
-              className="rounded-full border px-2.5 py-1 text-[11px] font-medium"
-              style={{
-                backgroundColor: "var(--bg-subtle)",
-                borderColor: "var(--border)",
-                color: "var(--text-muted)",
-              }}
-            >
-              {t("status.unwiredBadge")}
-            </span>
-          </div>
-
-          {/* Vertical Player Slot Pedestals */}
-          <div
-            className={`grid gap-4 ${
-              selectedMode === "3v3"
-                ? "grid-cols-1 md:grid-cols-3"
-                : "grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto"
-            }`}
-          >
-            {/* Slot 1: Local Player (Real Auth State) */}
-            <article
-              className="rlrc-glass rounded-xl overflow-hidden flex flex-col justify-between min-h-[290px]"
-              style={{ borderColor: "var(--border-strong)" }}
-            >
-              {/* Subtle Muted Team Accent Hairline */}
-              <div
-                className="h-1 w-full"
-                style={{ backgroundColor: "var(--tone-blue)" }}
-              />
-
-              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                <div className="flex items-center justify-between">
-                  <span
-                    className="text-[10.5px] font-semibold uppercase tracking-[0.08em]"
-                    style={{ color: "var(--tone-blue)" }}
-                  >
-                    {t("lobby.slotLeader")}
-                  </span>
-                  {session ? (
-                    <span
-                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium"
-                      style={{
-                        backgroundColor: "var(--success-bg)",
-                        color: "var(--success)",
-                      }}
-                    >
-                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      Tier {session.user.trustTier}
-                    </span>
-                  ) : (
-                    <span
-                      className="text-[10.5px]"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      {t("lobby.socialOffline")}
-                    </span>
-                  )}
-                </div>
-
-                {session ? (
-                  <div className="flex flex-col items-center text-center gap-3 my-auto">
-                    <div
-                      className="h-16 w-16 rounded-xl border flex items-center justify-center text-xl font-bold tracking-wider"
-                      style={{
-                        backgroundColor: "var(--bg-subtle)",
-                        borderColor: "var(--border-strong)",
-                        fontFamily: "var(--font-display)",
-                      }}
-                    >
-                      {session.user.username.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className="text-base font-semibold">
-                        {session.user.username}
-                      </div>
-                      <div
-                        className="text-xs mt-0.5 font-mono-num"
-                        style={{ color: "var(--text-muted)" }}
-                      >
-                        OpenSkill · Phase 1.7
-                      </div>
-                    </div>
-
-                    {/* Real Linked Steam / Epic Badges */}
-                    <div className="flex flex-wrap justify-center gap-1.5 pt-1">
-                      {session.user.linkedAccounts.map((acc) => (
-                        <span
-                          key={acc.id}
-                          className="rounded-md border px-2 py-0.5 text-[10.5px] font-mono-num uppercase"
-                          style={{
-                            backgroundColor: "var(--bg-subtle)",
-                            borderColor: "var(--border)",
-                            color: "var(--text-secondary)",
-                          }}
-                        >
-                          {acc.provider}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center text-center gap-3 my-auto py-4">
-                    <div
-                      className="h-14 w-14 rounded-xl border border-dashed flex items-center justify-center"
-                      style={{
-                        backgroundColor: "var(--bg-subtle)",
-                        borderColor: "var(--border-strong)",
-                        color: "var(--text-muted)",
-                      }}
-                    >
-                      <Users className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <p
-                      className="text-xs leading-relaxed max-w-[200px]"
-                      style={{ color: "var(--text-secondary)" }}
-                    >
-                      {t("lobby.signInToPlay")}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={onOpenAccount}
-                      className="rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer transition-colors"
-                      style={{
-                        backgroundColor: "var(--accent)",
-                        color: "var(--accent-foreground)",
-                      }}
-                    >
-                      {t("lobby.openAccount")}
-                    </button>
-                  </div>
-                )}
-
-                {/* Bottom Slot Telemetry Strip */}
-                <div
-                  className="pt-3 border-t flex items-center justify-between text-[11px] font-mono-num"
-                  style={{
-                    borderColor: "var(--border)",
-                    color: "var(--text-muted)",
-                  }}
-                >
-                  <span>MMR</span>
-                  <span className="rlrc-skeleton h-3 w-12 inline-block" aria-hidden="true" />
-                </div>
-              </div>
-            </article>
-
-            {/* Slot 2: Open Duo Partner Pedestal (Honest Phase 1.4 Placeholder) */}
-            <article className="rlrc-ghost-surface min-h-[290px] p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span
-                  className="text-[10.5px] font-semibold uppercase tracking-[0.08em]"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {t("lobby.slotOpenDuo")}
-                </span>
-                <span
-                  className="text-[10.5px] font-mono-num"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  DUO
-                </span>
-              </div>
-
-              <div className="flex flex-col items-center text-center gap-3 my-auto py-4">
-                <div
-                  className="h-12 w-12 rounded-xl border border-dashed flex items-center justify-center"
-                  style={{
-                    borderColor: "var(--border-strong)",
-                    color: "var(--text-muted)",
-                  }}
-                >
-                  <UserPlus className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <p
-                  className="text-xs max-w-[190px] leading-relaxed"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {t("lobby.invitePending")}
-                </p>
-              </div>
-
-              <div
-                className="pt-3 border-t flex items-center justify-between text-[11px]"
-                style={{
-                  borderColor: "var(--border)",
-                  color: "var(--text-muted)",
-                }}
-              >
-                <span>High-MMR Duo Rule</span>
-                <Plus className="h-3.5 w-3.5 opacity-50" aria-hidden="true" />
-              </div>
-            </article>
-
-            {/* Slot 3 (Only in 3v3 mode) */}
-            {selectedMode === "3v3" && (
-              <article className="rlrc-ghost-surface min-h-[290px] p-5 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span
-                    className="text-[10.5px] font-semibold uppercase tracking-[0.08em]"
-                    style={{ color: "var(--text-muted)" }}
-                  >
-                    {t("lobby.slotMatchmade")}
-                  </span>
-                  <span
-                    className="text-[10.5px] font-mono-num"
-                    style={{ color: "var(--text-muted)" }}
-                  >
-                    SOLO
-                  </span>
-                </div>
-
-                <div className="flex flex-col items-center text-center gap-3 my-auto py-4">
-                  <div className="rlrc-skeleton h-12 w-12 rounded-xl" aria-hidden="true" />
-                  <p
-                    className="text-xs max-w-[180px] leading-relaxed"
-                    style={{ color: "var(--text-muted)" }}
-                  >
-                    {t("lobby.matchmadeHint")}
-                  </p>
-                </div>
-
-                <div
-                  className="pt-3 border-t flex items-center justify-between text-[11px] font-mono-num"
-                  style={{
-                    borderColor: "var(--border)",
-                    color: "var(--text-muted)",
-                  }}
-                >
-                  <span>3v3 FILL</span>
-                  <span className="rlrc-skeleton h-3 w-10 inline-block" aria-hidden="true" />
-                </div>
-              </article>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Anchored Game Client Queue Action Dock */}
-      <div
-        className="shrink-0 h-[76px] px-6 border-t flex items-center justify-between gap-4"
-        style={{
-          backgroundColor: "var(--surface-solid)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <div className="hidden sm:flex flex-col gap-0.5 min-w-0">
-          <div className="flex items-center gap-2 text-xs font-medium">
-            <ShieldCheck
-              className="h-3.5 w-3.5 shrink-0"
-              style={{ color: "var(--success)" }}
-              aria-hidden="true"
-            />
-            <span className="truncate">{t("lobby.formatSummary")}</span>
-          </div>
-          <div
-            className="flex items-center gap-3 text-[11px]"
-            style={{ color: "var(--text-muted)" }}
-          >
-            <span className="inline-flex items-center gap-1">
-              <Mic className="h-3 w-3" aria-hidden="true" />
-              {t("lobby.voiceZeroRecording")}
-            </span>
-            {streamerMode && (
-              <span
-                className="inline-flex items-center gap-1 font-medium"
-                style={{ color: "var(--tone-orange)" }}
-              >
-                <EyeOff className="h-3 w-3" aria-hidden="true" />
-                {t("desktop.streamerMode")}
-              </span>
-            )}
-          </div>
-        </div>
-
+        {/* Center: Iconic Bold Launch CTA */}
         <button
           type="button"
           disabled
           title={t("desktop.queueButtonPending")}
-          className="ml-auto sm:ml-0 rounded-lg px-7 py-2.5 text-xs font-semibold tracking-[0.08em] uppercase border opacity-60 cursor-not-allowed"
+          className="min-w-[260px] sm:min-w-[300px] h-[54px] rounded-xl px-8 flex flex-col items-center justify-center border opacity-65 cursor-not-allowed"
           style={{
             backgroundColor: "var(--accent)",
             color: "var(--accent-foreground)",
             borderColor: "transparent",
           }}
         >
-          {t("lobby.findMatch")} · Phase 1.4
+          <span className="text-sm font-bold tracking-[0.14em] uppercase leading-none">
+            {t("lobby.findMatch")}
+          </span>
+          <span className="text-[10px] font-mono-num opacity-80 mt-1 tracking-wider">
+            QUEUE ENGINE · PHASE 1.4
+          </span>
         </button>
+
+        {/* Right: Hardware / Integrity Indicators */}
+        <div className="hidden xl:flex items-center justify-end gap-3 text-xs">
+          <div
+            className="flex items-center gap-1.5 rounded-lg border px-3 py-2 font-mono-num text-[11px]"
+            style={{
+              backgroundColor: "var(--bg)",
+              borderColor: "var(--border)",
+              color: "var(--text-secondary)",
+            }}
+          >
+            <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>0 REC</span>
+          </div>
+          <div
+            className="flex items-center gap-1.5 rounded-lg border px-3 py-2 font-mono-num text-[11px]"
+            style={{
+              backgroundColor: "var(--bg)",
+              borderColor: "var(--border)",
+              color: "var(--success)",
+            }}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>EAC SAFE</span>
+          </div>
+          {streamerMode && (
+            <div
+              className="flex items-center gap-1.5 rounded-lg border px-3 py-2 font-mono-num text-[11px]"
+              style={{
+                backgroundColor: "var(--tone-orange-bg)",
+                borderColor: "var(--tone-orange)",
+                color: "var(--tone-orange)",
+              }}
+            >
+              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>STREAMER</span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
