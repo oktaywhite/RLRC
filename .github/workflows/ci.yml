@@ -1,0 +1,68 @@
+name: RLRC CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typescript:
+    name: TypeScript (Typecheck, Lint, Test, Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Test
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+
+  rust-worker:
+    name: Rust Replay Worker (Fmt, Clippy, Test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Cargo fmt check
+        run: cargo fmt --all -- --check
+      - name: Cargo clippy (replay-worker)
+        run: cargo clippy -p rlrc-replay-worker --all-targets -- -D warnings
+      - name: Cargo test (replay-worker)
+        run: cargo test -p rlrc-replay-worker
+
+  tauri-windows-check:
+    name: Tauri Desktop Windows Check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Install JS dependencies & build desktop frontend
+        run: pnpm install --frozen-lockfile && pnpm --filter @rlrc/desktop build
+      - name: Cargo clippy & test (desktop)
+        run: cargo clippy -p rlrc-desktop --all-targets -- -D warnings && cargo test -p rlrc-desktop

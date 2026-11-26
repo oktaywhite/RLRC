@@ -1,0 +1,80 @@
+{
+  "brand": {
+    "tagline": "Competitive Ranked Desktop Client",
+    "legalDisclaimer": "Independent community competition platform. Not affiliated with, endorsed by, or sponsored by any game publisher or rights holder."
+  },
+  "themes": {
+    "label": "Theme",
+    "carbonLime": "Midnight Carbon + Lime",
+    "royalIndigo": "Royal Slate + Indigo",
+    "carbonOrange": "Midnight Carbon + Orange",
+    "obsidianVolt": "Obsidian + Volt",
+    "monochromeCrimson": "Monochrome + Crimson",
+    "precisionLight": "Precision Light (WCAG AA)"
+  },
+  "locale": {
+    "label": "Language",
+    "en-US": "English",
+    "tr-TR": "Turkish"
+  },
+  "nav": {
+    "play": "Play",
+    "lobby": "Match Lobby",
+    "friends": "Friends & Party",
+    "stats": "Ratings & Stats",
+    "replays": "Replay Watcher",
+    "settings": "Settings",
+    "admin": "Ops Admin"
+  },
+  "status": {
+    "disconnected": "Backend Offline",
+    "connecting": "Connecting",
+    "connected": "Connected",
+    "maintenance": "Maintenance Mode",
+    "unwiredBadge": "Placeholder — Backend Pending",
+    "unwiredDescription": "No live data is fabricated. This view displays skeleton placeholders until the backend service is connected in upcoming phases."
+  },
+  "desktop": {
+    "queueTitle": "Ranked Matchmaking",
+    "queueSubtitle": "2v2 & 3v3 Solo / Duo party-matched queues. Free entry for all ranked seasons.",
+    "regionLabel": "Active Launch Regions",
+    "modeLabel": "Playlist Mode",
+    "partyLabel": "Party Formation",
+    "queueButtonPending": "Queue Service Pending (Phase 1.4)",
+    "streamerMode": "Streamer Mode",
+    "streamerModeHint": "Masks private match credentials and enables silent 1-click clipboard copy.",
+    "voiceTitle": "Team Voice (LiveKit)",
+    "voiceHint": "Zero server-side audio recording. Push-to-Talk & local mute controls will activate in Phase 1.5.",
+    "replayWatcherTitle": "Local .replay Watcher (EAC-Safe)",
+    "replayWatcherHint": "Monitors local replay directories without reading game memory. Deep 30Hz network-frame verification runs server-side in Phase 1.6.",
+    "friendsTitle": "Friends & Duo Party",
+    "friendsPending": "Presence and 1-click party invites connect in Phase 1.4.",
+    "statsTitle": "OpenSkill Rating & Season Progress",
+    "statsPending": "10 placement matches, Level 1-10 progression, and 30-match season reward eligibility connect in Phase 1.7."
+  },
+  "web": {
+    "heroTitle": "Precision Competitive Platform",
+    "heroSubtitle": "EAC-safe match verification, OpenSkill matchmaking, free-entry prize seasons, and transparent moderation.",
+    "openAdmin": "Open Ops Admin",
+    "leaderboardTitle": "Season Leaderboard",
+    "leaderboardPending": "Public season rankings will populate once Phase 1.7 rating services and Phase 2.1 public queries are connected.",
+    "adminTitle": "Ops Admin Console",
+    "adminSubtitle": "Phase 1 operational controls: user search, HWID/account sanctions, match intervention, region flags, maintenance mode, and immutable audit logs.",
+    "adminAuthRequired": "Admin authentication and RBAC enforcement connect in Phase 1.2 & Phase 1.7.",
+    "adminSections": {
+      "users": "User & HWID Lookup",
+      "matches": "Active Lobbies & Stuck Matches",
+      "regions": "Region Flags & Maintenance",
+      "audit": "Immutable Audit Log"
+    }
+  },
+  "regions": {
+    "EU": "Europe (EU)",
+    "NA-E": "North America East (NA-E)",
+    "NA-W": "North America West (NA-W)",
+    "ME": "Middle East (ME)",
+    "SAM": "South America (SAM)",
+    "OCE": "Oceania (OCE)",
+    "waitlist": "Waitlist"
+  }
+}

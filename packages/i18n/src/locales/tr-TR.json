@@ -1,0 +1,80 @@
+{
+  "brand": {
+    "tagline": "Rekabetci Dereceli Masaustu Istemcisi",
+    "legalDisclaimer": "Bagimsiz topluluk rekabet platformudur. Herhangi bir oyun yayincisi veya hak sahibiyle baglantili, onayli veya sponsorlu degildir."
+  },
+  "themes": {
+    "label": "Tema",
+    "carbonLime": "Midnight Carbon + Lime",
+    "royalIndigo": "Royal Slate + Indigo",
+    "carbonOrange": "Midnight Carbon + Orange",
+    "obsidianVolt": "Obsidian + Volt",
+    "monochromeCrimson": "Monochrome + Crimson",
+    "precisionLight": "Precision Light (WCAG AA)"
+  },
+  "locale": {
+    "label": "Dil",
+    "en-US": "Ingilizce",
+    "tr-TR": "Turkce"
+  },
+  "nav": {
+    "play": "Oyna",
+    "lobby": "Mac Lobisi",
+    "friends": "Arkadaslar ve Parti",
+    "stats": "Puan ve Istatistik",
+    "replays": "Replay Izleyici",
+    "settings": "Ayarlar",
+    "admin": "Ops Yonetim"
+  },
+  "status": {
+    "disconnected": "Backend Cevrimdisi",
+    "connecting": "Baglaniyor",
+    "connected": "Bagli",
+    "maintenance": "Bakim Modu",
+    "unwiredBadge": "Iskelet — Backend Bekleniyor",
+    "unwiredDescription": "Sahte veri uretilmez. Bu gorunum, ilgili fazlarda backend servisleri baglanana kadar iskelet yukleyici (skeleton placeholder) gosterir."
+  },
+  "desktop": {
+    "queueTitle": "Dereceli Eslestirme",
+    "queueSubtitle": "2v2 ve 3v3 Solo / Duo parti eslesmeli kuyruklar. Tum dereceli sezonlara katilim ucretsizdir.",
+    "regionLabel": "Aktif Lansman Bolgeleri",
+    "modeLabel": "Oyun Modu",
+    "partyLabel": "Parti Yapisi",
+    "queueButtonPending": "Kuyruk Servisi Bekleniyor (Faz 1.4)",
+    "streamerMode": "Yayinci Modu",
+    "streamerModeHint": "Ozel mac oda/sifre bilgilerini maskeler ve tek tikla sessiz pano kopyalamayi etkinlestirir.",
+    "voiceTitle": "Takim Sesli Sohbeti (LiveKit)",
+    "voiceHint": "Sunucu tarafinda sifir ses kaydi. Bas-Konus ve yerel susturma kontrolleri Faz 1.5'te aktif olacaktir.",
+    "replayWatcherTitle": "Yerel .replay Izleyici (EAC-Guvenli)",
+    "replayWatcherHint": "Oyun bellegine dokunmadan yerel replay klasorlerini izler. Derin 30Hz ag karesi dogrulamasi Faz 1.6'da sunucuda calisir.",
+    "friendsTitle": "Arkadaslar ve Duo Parti",
+    "friendsPending": "Cevrimici durum ve tek tikla parti davetleri Faz 1.4'te baglanir.",
+    "statsTitle": "OpenSkill Puani ve Sezon Ilerlemesi",
+    "statsPending": "10 yerlestirme maci, Seviye 1-10 ilerlemesi ve 30 maclik sezon odul uygunlugu Faz 1.7'de baglanir."
+  },
+  "web": {
+    "heroTitle": "Yuksek Hassasiyetli Rekabet Platformu",
+    "heroSubtitle": "EAC-guvenli mac dogrulama, OpenSkill eslestirme, ucretsiz odullu sezonlar ve seffaf moderasyon.",
+    "openAdmin": "Ops Yonetim Paneli",
+    "leaderboardTitle": "Sezon Siralamasi",
+    "leaderboardPending": "Genel sezon siralamasi Faz 1.7 puanlama servisi ve Faz 2.1 genel sorgulari baglandiginda dolacaktir.",
+    "adminTitle": "Ops Yonetim Konsolu",
+    "adminSubtitle": "Faz 1 operasyon kontrolleri: kullanici arama, HWID/hesap yaptirimlari, mac mudahalesi, bolge anahtarlari, bakim modu ve degistirilemez denetim gunlugu.",
+    "adminAuthRequired": "Admin kimlik dogrulama ve RBAC yetkilendirmesi Faz 1.2 ve Faz 1.7'de baglanir.",
+    "adminSections": {
+      "users": "Kullanici ve HWID Arama",
+      "matches": "Aktif Lobiler ve Takilan Maclar",
+      "regions": "Bolge Anahtarlari ve Bakim Modu",
+      "audit": "Degistirilemez Denetim Gunlugu"
+    }
+  },
+  "regions": {
+    "EU": "Avrupa (EU)",
+    "NA-E": "Kuzey Amerika Dogu (NA-E)",
+    "NA-W": "Kuzey Amerika Bati (NA-W)",
+    "ME": "Orta Dogu (ME)",
+    "SAM": "Guney Amerika (SAM)",
+    "OCE": "Okyanusya (OCE)",
+    "waitlist": "Bekleme Listesi"
+  }
+}

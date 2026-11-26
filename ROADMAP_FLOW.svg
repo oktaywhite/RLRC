@@ -1,0 +1,319 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 1160" width="1840" height="1160">
+  <defs>
+    <style>
+      .bg { fill: #0B0D12; }
+      .panel { fill: #121620; stroke: #22293A; stroke-width: 1.5; rx: 14; }
+      .card { fill: #161B27; stroke: #252E42; stroke-width: 1; rx: 10; }
+      .gate { fill: #141E14; stroke: #B8FF2C; stroke-width: 1.5; rx: 10; }
+      .gate-blue { fill: #101D2A; stroke: #25B6FF; stroke-width: 1.5; rx: 10; }
+      .gate-purple { fill: #19152B; stroke: #8B72FF; stroke-width: 1.5; rx: 10; }
+      .gate-gold { fill: #231D10; stroke: #F5B82E; stroke-width: 1.5; rx: 10; }
+      .title { font-family: 'Segoe UI', system-ui, sans-serif; font-weight: 800; fill: #F4F7FC; letter-spacing: 0.5px; }
+      .subtitle { font-family: 'Segoe UI', system-ui, sans-serif; font-weight: 500; fill: #8E9BB3; }
+      .phase-tag { font-family: 'Consolas', monospace; font-weight: 700; font-size: 13px; letter-spacing: 1px; }
+      .card-title { font-family: 'Segoe UI', system-ui, sans-serif; font-weight: 700; font-size: 14px; fill: #EEF2FA; }
+      .card-body { font-family: 'Segoe UI', system-ui, sans-serif; font-weight: 400; font-size: 12px; fill: #9AA7BE; }
+      .badge-text { font-family: 'Consolas', monospace; font-weight: 700; font-size: 11px; }
+      .arrow { stroke: #3A4660; stroke-width: 2.5; fill: none; }
+      .arrow-lime { stroke: #B8FF2C; stroke-width: 2.5; fill: none; }
+      .arrow-blue { stroke: #25B6FF; stroke-width: 2.5; fill: none; }
+      .arrow-purple { stroke: #8B72FF; stroke-width: 2.5; fill: none; }
+      .arrow-gold { stroke: #F5B82E; stroke-width: 2.5; fill: none; }
+    </style>
+    <marker id="ah-lime" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#B8FF2C"/>
+    </marker>
+    <marker id="ah-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#25B6FF"/>
+    </marker>
+    <marker id="ah-purple" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#8B72FF"/>
+    </marker>
+    <marker id="ah-gold" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#F5B82E"/>
+    </marker>
+    <marker id="ah-gray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4B5978"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect class="bg" width="1840" height="1160"/>
+
+  <!-- Subtle Grid Dots -->
+  <g opacity="0.16" fill="#3A4660">
+    <circle cx="40" cy="40" r="1.5"/><circle cx="120" cy="40" r="1.5"/><circle cx="200" cy="40" r="1.5"/>
+    <circle cx="1640" cy="40" r="1.5"/><circle cx="1720" cy="40" r="1.5"/><circle cx="1800" cy="40" r="1.5"/>
+  </g>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="1776" height="86" rx="14" fill="#111520" stroke="#1F2738" stroke-width="1.5"/>
+  <rect x="52" y="42" width="46" height="46" rx="10" fill="#B8FF2C"/>
+  <text x="75" y="74" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="900" font-size="26" fill="#0B0D12">R</text>
+  <text x="116" y="61" class="title" font-size="24">RLRC — UÇTAN UCA GELİŞTİRME &amp; FULL RELEASE AKIŞ DİYAGRAMI</text>
+  <text x="116" y="87" class="subtitle" font-size="13">Windows 10/11 (64-bit) · Tauri v2 + Fastify + Rust boxcars Worker + Next.js · EAC &amp; Epic Guidelines Uyumlu · 4 Fazlı Yol Haritası</text>
+
+  <!-- Legend Pills -->
+  <rect x="1310" y="49" width="108" height="28" rx="14" fill="#182315" stroke="#B8FF2C" stroke-width="1"/>
+  <text x="1364" y="67" text-anchor="middle" class="badge-text" fill="#B8FF2C">FAZ 1 · MVP</text>
+  <rect x="1430" y="49" width="118" height="28" rx="14" fill="#10202E" stroke="#25B6FF" stroke-width="1"/>
+  <text x="1489" y="67" text-anchor="middle" class="badge-text" fill="#25B6FF">FAZ 2 · BETA</text>
+  <rect x="1560" y="49" width="124" height="28" rx="14" fill="#1C1730" stroke="#8B72FF" stroke-width="1"/>
+  <text x="1622" y="67" text-anchor="middle" class="badge-text" fill="#8B72FF">FAZ 3 · RELEASE</text>
+  <rect x="1696" y="49" width="96" height="28" rx="14" fill="#261F10" stroke="#F5B82E" stroke-width="1"/>
+  <text x="1744" y="67" text-anchor="middle" class="badge-text" fill="#F5B82E">FAZ 4 · SCALE</text>
+
+  <!-- ===================== FAZ 1 COLUMN ===================== -->
+  <rect class="panel" x="32" y="132" width="424" height="870"/>
+  <rect x="32" y="132" width="424" height="6" rx="3" fill="#B8FF2C"/>
+  <text x="54" y="166" class="phase-tag" fill="#B8FF2C">FAZ 1 · KAPALI BETA (ÇEKİRDEK MVP)</text>
+  <text x="54" y="186" class="subtitle" font-size="12">Temel Altyapı, Auth/Ban, 2v2/3v3 Döngüsü &amp; Ops Admin</text>
+
+  <!-- F1.1 -->
+  <rect class="card" x="50" y="204" width="388" height="78"/>
+  <text x="66" y="227" class="card-title">1.1 Monorepo, CI, i18n &amp; Design System</text>
+  <text x="66" y="246" class="card-body">• pnpm/Turborepo + Cargo workspace + Docker Compose</text>
+  <text x="66" y="264" class="card-body">• brand.config.ts (RLRC) + EN/TR i18n + 5 Canlı Tema</text>
+
+  <path d="M244 282 L244 298" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F1.2 -->
+  <rect class="card" x="50" y="302" width="388" height="90"/>
+  <text x="66" y="325" class="card-title">1.2 Auth, Cross-Progression &amp; Smurf Kapısı</text>
+  <text x="66" y="344" class="card-body">• Steam OpenID (≥50sa RL playtime) + Epic OAuth (Sandbox)</text>
+  <text x="66" y="362" class="card-body">• Username + Email (Resend) + Argon2id + JWT/Keyring</text>
+  <text x="66" y="380" class="card-body">• 1 Steam + 1 Epic çift bağlama · Mock/Whitelist SMS</text>
+
+  <path d="M244 392 L244 408" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F1.3 -->
+  <rect class="card" x="50" y="412" width="388" height="78"/>
+  <text x="66" y="435" class="card-title">1.3 Çok Katmanlı Ban &amp; HWID Motoru</text>
+  <text x="66" y="454" class="card-body">• Rust HWID/TPM 5 bileşen hash (2+ eşleşme = Ban Evasion)</text>
+  <text x="66" y="472" class="card-body">• Hesap/UID/Tel ban + VPN/ASN engeli + Dodge/Remake</text>
+
+  <path d="M244 490 L244 506" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F1.4 -->
+  <rect class="card" x="50" y="510" width="388" height="90"/>
+  <text x="66" y="533" class="card-title">1.4 Queue, Sosyal, Lobby &amp; Streamer UX</text>
+  <text x="66" y="552" class="card-body">• EU + NA-E aktif · 2v2/3v3 Solo &amp; Yüksek-MMR Duo</text>
+  <text x="66" y="570" class="card-body">• Arkadaşlık, Party Daveti, Lobi Chat, Streamer Mode</text>
+  <text x="66" y="588" class="card-body">• WS Auto-Reconnect + Redis Hydration + Toast/Alarm</text>
+
+  <path d="M244 600 L244 616" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F1.5 -->
+  <rect class="card" x="50" y="620" width="388" height="78"/>
+  <text x="66" y="643" class="card-title">1.5 LiveKit Takım Sesli Sohbeti</text>
+  <text x="66" y="662" class="card-body">• Otomatik takım odası + kısa ömürlü JWT + Global PTT</text>
+  <text x="66" y="680" class="card-body">• Ses kaydı YOK (KVKK temiz) + Local Mute + Rapor eşiği</text>
+
+  <path d="M244 698 L244 714" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F1.6 -->
+  <rect class="card" x="50" y="718" width="388" height="90"/>
+  <text x="66" y="741" class="card-title">1.6 EAC-Güvenli Derin .replay Doğrulama</text>
+  <text x="66" y="760" class="card-body">• Tauri notify izleyici + R2/MinIO Presigned Upload</text>
+  <text x="66" y="778" class="card-body">• Rust boxcars Worker: Header + 30Hz Frame Gol Kontrolü</text>
+  <text x="66" y="796" class="card-body">• Forgery Ban bayrağı + Mutator + Match History rehberi</text>
+
+  <path d="M244 808 L244 824" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F1.7 -->
+  <rect class="card" x="50" y="828" width="388" height="78"/>
+  <text x="66" y="851" class="card-title">1.7 OpenSkill MMR + Temel Ops Admin</text>
+  <text x="66" y="870" class="card-body">• 10 Placement, Level 1–10 · /admin Ban/Maç İptal/Bölge</text>
+  <text x="66" y="888" class="card-body">• Graceful Shutdown/Bakım + İmzasız Beta Auto-Updater</text>
+
+  <!-- Gate 1 -->
+  <rect class="gate" x="50" y="924" width="388" height="60"/>
+  <text x="66" y="947" class="badge-text" fill="#B8FF2C">ÇIKIŞ KAPISI 1 · KAPALI BETA HAZIR</text>
+  <text x="66" y="968" class="card-body" fill="#D5E8C8">100–500 oyuncuyla uçtan uca 2v2/3v3 + derin replay testi</text>
+
+  <!-- Arrow F1 -> F2 -->
+  <path d="M456 540 L488 540" class="arrow-lime" marker-end="url(#ah-lime)"/>
+
+  <!-- ===================== FAZ 2 COLUMN ===================== -->
+  <rect class="panel" x="492" y="132" width="424" height="870"/>
+  <rect x="492" y="132" width="424" height="6" rx="3" fill="#25B6FF"/>
+  <text x="514" y="166" class="phase-tag" fill="#25B6FF">FAZ 2 · AÇIK BETA &amp; OPERASYON</text>
+  <text x="514" y="186" class="subtitle" font-size="12">Public Web, Tam Mod/Dispute Suite &amp; Güvenlik Sertleştirme</text>
+
+  <!-- F2.1 -->
+  <rect class="card" x="510" y="204" width="388" height="106"/>
+  <text x="526" y="227" class="card-title">2.1 Next.js Public Web Portal (SEO)</text>
+  <text x="526" y="248" class="card-body">• Global &amp; bölgesel sezon leaderboard sayfaları</text>
+  <text x="526" y="267" class="card-body">• Herkese açık oyuncu profilleri &amp; rütbe grafikleri</text>
+  <text x="526" y="286" class="card-body">• Paylaşılabilir maç özeti &amp; temel .replay istatistikleri</text>
+
+  <path d="M704 310 L704 330" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F2.2 -->
+  <rect class="card" x="510" y="334" width="388" height="122"/>
+  <text x="526" y="357" class="card-title">2.2 Tam Mod / Dispute Suite (RBAC)</text>
+  <text x="526" y="378" class="card-body">• mod / senior_mod / admin rol hiyerarşisi + audit_logs</text>
+  <text x="526" y="397" class="card-body">• Öncelikli dispute kuyruğu + replay timeline &amp; kanıt</text>
+  <text x="526" y="416" class="card-body">• Tek tıkla MMR rollback / maç düzeltme / ceza</text>
+  <text x="526" y="435" class="card-body">• HWID Çakışma &amp; Multi-Account Grafiği ekranı</text>
+
+  <path d="M704 456 L704 476" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F2.3 -->
+  <rect class="card" x="510" y="480" width="388" height="108"/>
+  <text x="526" y="503" class="card-title">2.3 İleri Anti-Smurf &amp; Avoid Sistemi</text>
+  <text x="526" y="524" class="card-body">• Rust Worker: .replay Smurf Anomali skorlama işi</text>
+  <text x="526" y="543" class="card-body">• Win-Trading graf analizi + otomatik inceleme kuyruğu</text>
+  <text x="526" y="562" class="card-body">• Engelleme &amp; Avoid as Teammate (Free: 2 / Pro: 5 slot)</text>
+
+  <path d="M704 588 L704 608" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F2.4 -->
+  <rect class="card" x="510" y="612" width="388" height="130"/>
+  <text x="526" y="635" class="card-title">2.4 Açık Beta Güvenlik &amp; İmzalı Dağıtım</text>
+  <text x="526" y="656" class="card-body">• Twilio Verify (VoIP engelli) + Cloudflare Turnstile</text>
+  <text x="526" y="675" class="card-body">• SMS Pumping rate-limit + günlük harcama tavanı</text>
+  <text x="526" y="694" class="card-body">• Epic Dev Portal Brand Review → Production OAuth</text>
+  <text x="526" y="713" class="card-body">• Azure Trusted Signing → SmartScreen'siz .msi/.exe</text>
+
+  <path d="M704 742 L704 762" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F2.5 -->
+  <rect class="card" x="510" y="766" width="388" height="106"/>
+  <text x="526" y="789" class="card-title">2.5 Staging Ortamı &amp; Gözlemlenebilirlik</text>
+  <text x="526" y="810" class="card-body">• Local / Staging / Prod 3'lü ortam ayrımı</text>
+  <text x="526" y="829" class="card-body">• Sentry (Desktop + Web + API + Rust Worker)</text>
+  <text x="526" y="848" class="card-body">• Prometheus / Better Stack alarmları (queue, parse, WS)</text>
+
+  <!-- Gate 2 -->
+  <rect class="gate-blue" x="510" y="924" width="388" height="60"/>
+  <text x="526" y="947" class="badge-text" fill="#25B6FF">ÇIKIŞ KAPISI 2 · AÇIK BETA (EU + NA-E)</text>
+  <text x="526" y="968" class="card-body" fill="#C7E4FA">İmzalı Windows app, canlı Twilio/Epic, tam Mod ekibi</text>
+
+  <!-- Arrow F2 -> F3 -->
+  <path d="M916 540 L948 540" class="arrow-blue" marker-end="url(#ah-blue)"/>
+
+  <!-- ===================== FAZ 3 COLUMN ===================== -->
+  <rect class="panel" x="952" y="132" width="424" height="870"/>
+  <rect x="952" y="132" width="424" height="6" rx="3" fill="#8B72FF"/>
+  <text x="974" y="166" class="phase-tag" fill="#8B72FF">FAZ 3 · TİCARİ FULL RELEASE</text>
+  <text x="974" y="186" class="subtitle" font-size="12">Hukuk/KVKK, Premium SaaS, Ödül Mağazası &amp; 3 Aylık Sezonlar</text>
+
+  <!-- F3.1 -->
+  <rect class="card" x="970" y="204" width="388" height="114"/>
+  <text x="986" y="227" class="card-title">3.1 Hukuki, Epic Uyum &amp; KVKK/GDPR Paketi</text>
+  <text x="986" y="248" class="card-body">• ToS, Gizlilik, KVKK/GDPR Aydınlatma &amp; Açık Rıza</text>
+  <text x="986" y="267" class="card-body">• Hesap silme / veri dışa aktarma + Epic feragatnamesi</text>
+  <text x="986" y="286" class="card-body">• Ücretsiz katılım &amp; ≤$15k etkinlik kuralı doğrulaması</text>
+
+  <path d="M1164 318 L1164 338" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F3.2 -->
+  <rect class="card" x="970" y="342" width="388" height="122"/>
+  <text x="986" y="365" class="card-title">3.2 Tek Katman Premium &amp; Bölgesel Fiyat</text>
+  <text x="986" y="386" class="card-body">• Paddle / Stripe MoR (Aylık/Yıllık abonelik &amp; KDV)</text>
+  <text x="986" y="405" class="card-body">• TR/LATAM yerel fiyat + kart ülke kontrolü (anti-VPN)</text>
+  <text x="986" y="424" class="card-body">• 1 yıl+ R2 .replay bulut arşivi + öncelikli dispute</text>
+  <text x="986" y="443" class="card-body">• 5 Avoid slotu, profil kozmetikleri, reklamsız deneyim</text>
+
+  <path d="M1164 464 L1164 484" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F3.3 -->
+  <rect class="card" x="970" y="488" width="388" height="114"/>
+  <text x="986" y="511" class="card-title">3.3 Gelişmiş .replay Analitik Motoru</text>
+  <text x="986" y="532" class="card-body">• Boost yönetimi, küçük/büyük pad toplama metrikleri</text>
+  <text x="986" y="551" class="card-body">• Hız / supersonic oranı, saha pozisyon &amp; ısı haritası</text>
+  <text x="986" y="570" class="card-body">• Kickoff kazanım analizi + web/desktop görsel grafikler</text>
+
+  <path d="M1164 602 L1164 622" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F3.4 -->
+  <rect class="card" x="970" y="626" width="388" height="130"/>
+  <text x="986" y="649" class="card-title">3.4 3 Aylık Sezonlar &amp; Ödül Mağazası</text>
+  <text x="986" y="670" class="card-body">• Yılda 4 sezon · Soft Reset + 5 Re-Placement maçı</text>
+  <text x="986" y="689" class="card-body">• Sezon sıralama + Haftalık Görev Puanları (point_ledger)</text>
+  <text x="986" y="708" class="card-body">• Dijital Hediye Kartı / Donanım / Kredi Ödül Mağazası</text>
+  <text x="986" y="727" class="card-body">• Min 30 maç + Tier 1 SMS + OFAC ülke filtresi</text>
+
+  <path d="M1164 756 L1164 776" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F3.5 -->
+  <rect class="card" x="970" y="780" width="388" height="106"/>
+  <text x="986" y="803" class="card-title">3.5 Üretim Ölçeklendirme &amp; R2 Lifecycle</text>
+  <text x="986" y="824" class="card-body">• EU-Central Managed Postgres (PITR) + Managed Redis</text>
+  <text x="986" y="843" class="card-body">• R2 30g Free / 1y+ Premium &amp; Evidence otomatik yaşam</text>
+  <text x="986" y="862" class="card-body">• Cloudflare WAF + NA-W/ME/SAM/OCE bölge açılışları</text>
+
+  <!-- Gate 3 -->
+  <rect class="gate-purple" x="970" y="924" width="388" height="60"/>
+  <text x="986" y="947" class="badge-text" fill="#8B72FF">ÇIKIŞ KAPISI 3 · GLOBAL FULL RELEASE (v1.0)</text>
+  <text x="986" y="968" class="card-body" fill="#DBD3FF">Sezon 1 ödüllü açılış, gelir akışı ve global ölçek aktif</text>
+
+  <!-- Arrow F3 -> F4 -->
+  <path d="M1376 540 L1408 540" class="arrow-purple" marker-end="url(#ah-purple)"/>
+
+  <!-- ===================== FAZ 4 COLUMN ===================== -->
+  <rect class="panel" x="1412" y="132" width="396" height="870"/>
+  <rect x="1412" y="132" width="396" height="6" rx="3" fill="#F5B82E"/>
+  <text x="1434" y="166" class="phase-tag" fill="#F5B82E">FAZ 4 · EKOSİSTEM GENİŞLEMESİ</text>
+  <text x="1434" y="186" class="subtitle" font-size="12">Turnuva Motoru, Topluluk Hub'ları &amp; Çoklu Dil</text>
+
+  <!-- F4.1 -->
+  <rect class="card" x="1430" y="204" width="360" height="148"/>
+  <text x="1446" y="227" class="card-title">4.1 Özel Turnuva Motoru</text>
+  <text x="1446" y="248" class="card-body">• Single / Double Elimination &amp; Swiss Bracket</text>
+  <text x="1446" y="268" class="card-body">• Turnuva kurulumunda seçilebilir BO1 / BO3 / BO5 / BO7</text>
+  <text x="1446" y="288" class="card-body">• Otomatik check-in, seri skor takibi &amp; tur ilerletme</text>
+  <text x="1446" y="308" class="card-body">• Sponsorlu topluluk turnuvaları (≤$15k / ücretsiz)</text>
+  <text x="1446" y="328" class="card-body">• Her seri maçı aynı derin .replay hattından doğrulanır</text>
+
+  <path d="M1610 352 L1610 382" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F4.2 -->
+  <rect class="card" x="1430" y="386" width="360" height="148"/>
+  <text x="1446" y="409" class="card-title">4.2 Topluluk Ligleri &amp; Hub'lar</text>
+  <text x="1446" y="430" class="card-body">• İçerik üreticileri &amp; organizatörler için özel Hub'lar</text>
+  <text x="1446" y="450" class="card-body">• Özel Elo kuralı, harita havuzu, yerel liderlik tablosu</text>
+  <text x="1446" y="470" class="card-body">• Hub'a özel moderatör atama &amp; davet/şifre sistemi</text>
+  <text x="1446" y="490" class="card-body">• İsteğe bağlı Captain Draft &amp; özel BO3 lig formatları</text>
+  <text x="1446" y="510" class="card-body">• Takım / Klan profilleri &amp; 3v3 sabit takım sıralaması</text>
+
+  <path d="M1610 534 L1610 564" class="arrow" marker-end="url(#ah-gray)"/>
+
+  <!-- F4.3 -->
+  <rect class="card" x="1430" y="568" width="360" height="134"/>
+  <text x="1446" y="591" class="card-title">4.3 Global Yerelleştirme &amp; Marka</text>
+  <text x="1446" y="612" class="card-body">• i18n dil genişlemesi: DE, FR, ES, PT-BR</text>
+  <text x="1446" y="632" class="card-body">• Final domain &amp; marka adı geçişi (brand.config.ts)</text>
+  <text x="1446" y="652" class="card-body">• Yayıncı OBS overlay widget'ları (canlı Elo / Win-Loss)</text>
+  <text x="1446" y="672" class="card-body">• İleride $15k+ ligler için Epic Ticari Lisans başvurusu</text>
+
+  <!-- Gate 4 -->
+  <rect class="gate-gold" x="1430" y="924" width="360" height="60"/>
+  <text x="1446" y="947" class="badge-text" fill="#F5B82E">ÇIKIŞ KAPISI 4 · TAM ESPOR EKOSİSTEMİ</text>
+  <text x="1446" y="968" class="card-body" fill="#FCE5B3">Ranked + Turnuvalar + Hub'lar + Global Ödül Ekonomisi</text>
+
+  <!-- Bottom Cross-Cutting Architecture Bar -->
+  <rect x="32" y="1024" width="1776" height="108" rx="14" fill="#111520" stroke="#1F2738" stroke-width="1.5"/>
+  <text x="54" y="1052" class="phase-tag" fill="#9AA7BE">TÜM FAZLARDA KESİNTİSİZ ÇALIŞAN YATAY ALTYAPI &amp; GÜVENLİK OMURGASI</text>
+
+  <rect x="54" y="1068" width="328" height="46" rx="8" fill="#161C29" stroke="#263147"/>
+  <text x="70" y="1088" class="card-title" font-size="12">Veritabanı &amp; Depolama (EU-Central)</text>
+  <text x="70" y="1104" class="card-body" font-size="11">Managed Postgres (PITR) · Redis · R2 ($0 Egress)</text>
+
+  <rect x="400" y="1068" width="332" height="46" rx="8" fill="#161C29" stroke="#263147"/>
+  <text x="416" y="1088" class="card-title" font-size="12">Sıfır EAC Riski &amp; Forgery Savunması</text>
+  <text x="416" y="1104" class="card-body" font-size="11">Sıfır bellek erişimi · 30Hz Frame boxcars parse</text>
+
+  <rect x="750" y="1068" width="332" height="46" rx="8" fill="#161C29" stroke="#263147"/>
+  <text x="766" y="1088" class="card-title" font-size="12">Çok Katmanlı Anti-Smurf &amp; Ban</text>
+  <text x="766" y="1104" class="card-body" font-size="11">50sa Steam / SMS Epic · 2+ HWID/TPM · VPN/ASN</text>
+
+  <rect x="1100" y="1068" width="332" height="46" rx="8" fill="#161C29" stroke="#263147"/>
+  <text x="1116" y="1088" class="card-title" font-size="12">Zero-Downtime &amp; CI/CD Kalite</text>
+  <text x="1116" y="1104" class="card-body" font-size="11">WS Reconnect + Hydration · GH Actions · Sentry</text>
+
+  <rect x="1450" y="1068" width="338" height="46" rx="8" fill="#161C29" stroke="#263147"/>
+  <text x="1466" y="1088" class="card-title" font-size="12">31 Agent Skill &amp; 5 Canlı Tema</text>
+  <text x="1466" y="1104" class="card-body" font-size="11">ui-ux-pro-max + gemini-security · Precision Pro</text>
+</svg>
