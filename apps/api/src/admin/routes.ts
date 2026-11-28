@@ -17,10 +17,12 @@ import {
   AdminBanUserRequestSchema,
   AdminCancelMatchRequestSchema,
   AdminCreateTestUsersRequestSchema,
+  AdminDeleteUserRequestSchema,
   AdminOverviewResponseSchema,
   AdminToggleMaintenanceRequestSchema,
   AdminToggleRegionRequestSchema,
   AdminUnbanUserRequestSchema,
+  AdminUpdateUserRequestSchema,
   LAUNCH_ACTIVE_REGIONS,
   RegionCodeSchema,
   type AdminAuditLogDto,
@@ -780,6 +782,228 @@ export function registerAdminRoutes(
     });
 
     return { ok: true, revokedCount: updated.length };
+  });
+
+  /**
+   * Edits user profile, role, trustTier, optional password, and 2v2/3v3 OpenSkill Elo
+   * with mandatory immutable audit log entry.
+   */
+  app.patch("/api/v1/admin/users/:userId", async (req, reply) => {
+    const claims = await requireAdmin(req, reply, config);
+    if (!claims) return;
+
+    const activeDb = await ensureDb(reply);
+    if (!activeDb) return;
+
+    const params = req.params as { userId: string };
+    const parsed = AdminUpdateUserRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return reply
+        .code(400)
+        .send({ code: "VALIDATION_ERROR", issues: parsed.error.issues });
+    }
+
+    const [target] = await activeDb
+      .select()
+      .from(users)
+      .where(eq(users.id, params.userId))
+      .limit(1);
+
+    if (!target) {
+      return reply
+        .code(404)
+        .send({ code: "USER_NOT_FOUND", message: "User not found" });
+    }
+
+    if (
+      target.id === claims.sub &&
+      parsed.data.role &&
+      parsed.data.role !== "admin"
+    ) {
+      return reply.code(400).send({
+        code: "CANNOT_DEMOTE_SELF",
+        message: "You cannot remove your own administrator role",
+      });
+    }
+
+    const userUpdates: Partial<typeof users.$inferInsert> = {
+      updatedAt: new Date(),
+    };
+    if (parsed.data.username !== undefined) {
+      userUpdates.username = parsed.data.username;
+    }
+    if (parsed.data.email !== undefined) {
+      userUpdates.email = parsed.data.email.toLowerCase();
+    }
+    if (parsed.data.role !== undefined) {
+      userUpdates.role = parsed.data.role;
+    }
+    if (parsed.data.trustTier !== undefined) {
+      userUpdates.trustTier = parsed.data.trustTier;
+    }
+    if (parsed.data.newPassword !== undefined) {
+      userUpdates.passwordHash = await hashPassword(parsed.data.newPassword);
+    }
+
+    try {
+      await activeDb
+        .update(users)
+        .set(userUpdates)
+        .where(eq(users.id, target.id));
+    } catch (err: unknown) {
+      const pgCode = (err as { code?: string })?.code;
+      if (pgCode === "23505") {
+        return reply.code(409).send({
+          code: "DUPLICATE_CREDENTIAL",
+          message: "Username or email is already in use by another account",
+        });
+      }
+      throw err;
+    }
+
+    const seasonId = await coordinator.ensureActiveSeason(activeDb);
+    const modesToUpdate: Array<{ mode: "2v2" | "3v3"; elo: number }> = [];
+    if (parsed.data.elo2v2 !== undefined) {
+      modesToUpdate.push({ mode: "2v2", elo: parsed.data.elo2v2 });
+    }
+    if (parsed.data.elo3v3 !== undefined) {
+      modesToUpdate.push({ mode: "3v3", elo: parsed.data.elo3v3 });
+    }
+
+    for (const entry of modesToUpdate) {
+      const existing = await activeDb
+        .select({ id: playerRatings.id })
+        .from(playerRatings)
+        .where(
+          and(
+            eq(playerRatings.userId, target.id),
+            eq(playerRatings.seasonId, seasonId),
+            eq(playerRatings.mode, entry.mode)
+          )
+        )
+        .limit(1);
+
+      const nextMu = muFromDisplayElo(entry.elo);
+      const nextLevel = computeLevel(entry.elo);
+
+      if (existing[0]) {
+        await activeDb
+          .update(playerRatings)
+          .set({
+            mu: nextMu,
+            displayElo: entry.elo,
+            level: nextLevel,
+            updatedAt: new Date(),
+          })
+          .where(eq(playerRatings.id, existing[0].id));
+      } else {
+        await activeDb.insert(playerRatings).values({
+          userId: target.id,
+          seasonId,
+          mode: entry.mode,
+          mu: nextMu,
+          sigma: INITIAL_SIGMA,
+          displayElo: entry.elo,
+          level: nextLevel,
+        });
+      }
+    }
+
+    await writeAuditLog(activeDb, {
+      actorUserId: claims.sub,
+      action: "admin_update_user",
+      targetType: "user",
+      targetId: target.id,
+      reason: parsed.data.reason,
+      metadata: {
+        updatedFields: Object.keys(parsed.data).filter(
+          (k) => k !== "reason" && k !== "newPassword"
+        ),
+        passwordReset: Boolean(parsed.data.newPassword),
+      },
+    });
+
+    return { ok: true, userId: target.id };
+  });
+
+  /**
+   * Deletes a user account (and cascades linked accounts, ratings, friendships, sessions)
+   * with self-delete & immutable-audit-actor protection.
+   */
+  app.delete("/api/v1/admin/users/:userId", async (req, reply) => {
+    const claims = await requireAdmin(req, reply, config);
+    if (!claims) return;
+
+    const activeDb = await ensureDb(reply);
+    if (!activeDb) return;
+
+    const params = req.params as { userId: string };
+    const query = req.query as { reason?: string } | undefined;
+    const rawBody =
+      req.body && typeof req.body === "object"
+        ? (req.body as Record<string, unknown>)
+        : {};
+    const parsed = AdminDeleteUserRequestSchema.safeParse({
+      reason:
+        typeof rawBody["reason"] === "string"
+          ? rawBody["reason"]
+          : query?.reason ?? "Ops manual user deletion",
+    });
+    if (!parsed.success) {
+      return reply
+        .code(400)
+        .send({ code: "VALIDATION_ERROR", issues: parsed.error.issues });
+    }
+
+    if (params.userId === claims.sub) {
+      return reply.code(400).send({
+        code: "CANNOT_DELETE_SELF",
+        message: "You cannot delete your own active administrator account",
+      });
+    }
+
+    const [target] = await activeDb
+      .select({ id: users.id, username: users.username, email: users.email })
+      .from(users)
+      .where(eq(users.id, params.userId))
+      .limit(1);
+
+    if (!target) {
+      return reply
+        .code(404)
+        .send({ code: "USER_NOT_FOUND", message: "User not found" });
+    }
+
+    // Leave any active party/queue first
+    await coordinator.leaveParty(target.id).catch(() => undefined);
+
+    try {
+      await activeDb.delete(users).where(eq(users.id, target.id));
+    } catch (err: unknown) {
+      const pgCode = (err as { code?: string })?.code;
+      if (pgCode === "23503") {
+        return reply.code(409).send({
+          code: "CANNOT_DELETE_AUDITED_ACTOR",
+          message:
+            "This account has immutable audit log entries and cannot be hard-deleted.",
+        });
+      }
+      throw err;
+    }
+
+    await writeAuditLog(activeDb, {
+      actorUserId: claims.sub,
+      action: "admin_delete_user",
+      targetType: "user",
+      targetId: target.id,
+      reason: parsed.data.reason,
+      metadata: {
+        deletedUsername: target.username,
+        deletedEmail: target.email,
+      },
+    });
+
+    return { ok: true, deletedUserId: target.id };
   });
 
   /**

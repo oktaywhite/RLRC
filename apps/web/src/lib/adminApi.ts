@@ -3,6 +3,7 @@ import type {
   AdminCreatedTestUserDto,
   AdminCreateTestUsersRequest,
   AdminOverviewResponse,
+  AdminUpdateUserRequest,
   AdminUserSummaryDto,
   AuthSessionResponse,
   RegionCode,
@@ -25,10 +26,11 @@ async function requestJson<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
+  const hasBody = options?.body !== undefined;
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(hasBody ? { "Content-Type": "application/json" } : {}),
       ...(options?.headers ?? {}),
     },
   });
@@ -123,6 +125,30 @@ export function unbanAdminUser(
 ): Promise<{ ok: boolean }> {
   return requestJson(`/api/v1/admin/users/${userId}/unban`, {
     method: "POST",
+    headers: authHeader(accessToken),
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export function updateAdminUser(
+  accessToken: string,
+  userId: string,
+  payload: AdminUpdateUserRequest
+): Promise<{ ok: boolean; userId: string }> {
+  return requestJson(`/api/v1/admin/users/${userId}`, {
+    method: "PATCH",
+    headers: authHeader(accessToken),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteAdminUser(
+  accessToken: string,
+  userId: string,
+  reason: string
+): Promise<{ ok: boolean; deletedUserId: string }> {
+  return requestJson(`/api/v1/admin/users/${userId}`, {
+    method: "DELETE",
     headers: authHeader(accessToken),
     body: JSON.stringify({ reason }),
   });

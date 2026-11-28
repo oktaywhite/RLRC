@@ -236,6 +236,16 @@
     "noMatches": "Henuz kayitli mac yok.",
     "noAuditLogs": "Henuz admin aksiyonu kaydedilmedi.",
     "regionEnable": "Aktif Et",
-    "regionDisable": "Kapat"
+    "regionDisable": "Kapat",
+    "actionEdit": "Duzenle",
+    "actionDelete": "Sil",
+    "confirmDelete": "Onayla",
+    "cancel": "Vazgec",
+    "editModalTitle": "Oyuncu Hesabini Duzenle",
+    "editRoleLabel": "Rol",
+    "editTrustTierLabel": "Guven Seviyesi",
+    "editNewPasswordLabel": "Yeni Sifre (opsiyonel, en az 10 karakter)",
+    "editReasonLabel": "Denetim Sebebi (zorunlu)",
+    "editSaveButton": "Degisiklikleri Kaydet"
   }
 }

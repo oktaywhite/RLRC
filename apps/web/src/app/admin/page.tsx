@@ -5,6 +5,8 @@ import type {
   AdminOverviewResponse,
   AdminUserSummaryDto,
   RegionCode,
+  TrustTier,
+  UserRole,
 } from "@rlrc/shared-types";
 import {
   Activity,
@@ -15,13 +17,16 @@ import {
   FileText,
   Globe2,
   LogOut,
+  Pencil,
   Power,
   RefreshCw,
   Search,
   ShieldAlert,
   ShieldCheck,
+  Trash2,
   UserPlus,
   Users,
+  X,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -32,11 +37,13 @@ import {
   banAdminUser,
   cancelAdminMatch,
   createAdminTestUsers,
+  deleteAdminUser,
   fetchAdminOverview,
   fetchAdminUsers,
   toggleAdminMaintenance,
   toggleAdminRegion,
   unbanAdminUser,
+  updateAdminUser,
 } from "../../lib/adminApi";
 
 const ADMIN_TOKEN_STORAGE_KEY = "rlrc_admin_access_token";
@@ -76,6 +83,23 @@ export default function AdminOpsPage() {
     []
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Edit User Modal & Delete Confirmation State
+  const [editingUser, setEditingUser] = useState<AdminUserSummaryDto | null>(
+    null
+  );
+  const [editUsername, setEditUsername] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editRole, setEditRole] = useState<UserRole>("player");
+  const [editTrustTier, setEditTrustTier] = useState<TrustTier>(0);
+  const [editElo2v2, setEditElo2v2] = useState(1000);
+  const [editElo3v3, setEditElo3v3] = useState(1000);
+  const [editNewPassword, setEditNewPassword] = useState("");
+  const [editReason, setEditReason] = useState("Ops account adjustment");
+  const [editBusy, setEditBusy] = useState(false);
+  const [confirmDeleteUserId, setConfirmDeleteUserId] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     const saved = window.sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
@@ -239,6 +263,68 @@ export default function AdminOpsPage() {
         userId,
         "Ops manual sanction revocation"
       );
+      await loadAll(accessToken, searchQuery);
+    } catch (err) {
+      if (err instanceof AdminApiError) setOpsError(err.message);
+    }
+  };
+
+  const openEditUserModal = (user: AdminUserSummaryDto) => {
+    const r2 = user.ratings.find((r) => r.mode === "2v2");
+    const r3 = user.ratings.find((r) => r.mode === "3v3");
+    setEditingUser(user);
+    setEditUsername(user.username);
+    setEditEmail(user.email);
+    setEditRole(user.role);
+    setEditTrustTier(user.trustTier);
+    setEditElo2v2(r2 ? r2.displayElo : 1000);
+    setEditElo3v3(r3 ? r3.displayElo : 1000);
+    setEditNewPassword("");
+    setEditReason("Ops manual user edit");
+    setOpsError(null);
+  };
+
+  const handleSaveEditUser = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!accessToken || !editingUser || editBusy) return;
+    setEditBusy(true);
+    setOpsError(null);
+    setOpsNotice(null);
+    try {
+      await updateAdminUser(accessToken, editingUser.id, {
+        username: editUsername.trim(),
+        email: editEmail.trim(),
+        role: editRole,
+        trustTier: editTrustTier,
+        elo2v2: editElo2v2,
+        elo3v3: editElo3v3,
+        ...(editNewPassword.trim().length > 0
+          ? { newPassword: editNewPassword }
+          : {}),
+        reason: editReason.trim(),
+      });
+      setOpsNotice(`Updated user '${editUsername.trim()}'.`);
+      setEditingUser(null);
+      await loadAll(accessToken, searchQuery);
+    } catch (err) {
+      if (err instanceof AdminApiError) setOpsError(err.message);
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
+  const handleConfirmDeleteUser = async (user: AdminUserSummaryDto) => {
+    if (!accessToken) return;
+    setOpsError(null);
+    setOpsNotice(null);
+    try {
+      await deleteAdminUser(
+        accessToken,
+        user.id,
+        `Ops manual deletion of '${user.username}'`
+      );
+      setConfirmDeleteUserId(null);
+      setOpsNotice(`Deleted user '${user.username}'.`);
       await loadAll(accessToken, searchQuery);
     } catch (err) {
       if (err instanceof AdminApiError) setOpsError(err.message);
@@ -978,7 +1064,21 @@ export default function AdminOpsPage() {
                       </td>
 
                       <td className="py-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditUserModal(u)}
+                            className="rounded border px-2 py-1 inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer"
+                            style={{
+                              backgroundColor: "var(--surface-elevated)",
+                              borderColor: "var(--border-strong)",
+                              color: "var(--text-primary)",
+                            }}
+                          >
+                            <Pencil className="h-3 w-3" aria-hidden="true" />
+                            <span>{t("admin.actionEdit")}</span>
+                          </button>
+
                           {hasBan ? (
                             <button
                               type="button"
@@ -1024,6 +1124,49 @@ export default function AdminOpsPage() {
                                 <span>{t("admin.actionPermBan")}</span>
                               </button>
                             </>
+                          )}
+
+                          {confirmDeleteUserId === u.id ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => void handleConfirmDeleteUser(u)}
+                                className="rounded border px-2 py-1 text-[11px] font-bold cursor-pointer"
+                                style={{
+                                  backgroundColor: "var(--danger-bg)",
+                                  borderColor: "var(--danger)",
+                                  color: "var(--danger)",
+                                }}
+                              >
+                                {t("admin.confirmDelete")}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteUserId(null)}
+                                className="rounded border px-2 py-1 text-[11px] font-semibold cursor-pointer"
+                                style={{
+                                  backgroundColor: "var(--bg-subtle)",
+                                  borderColor: "var(--border)",
+                                  color: "var(--text-secondary)",
+                                }}
+                              >
+                                {t("admin.cancel")}
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteUserId(u.id)}
+                              className="rounded border px-2 py-1 inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer"
+                              style={{
+                                backgroundColor: "var(--bg-subtle)",
+                                borderColor: "var(--danger)",
+                                color: "var(--danger)",
+                              }}
+                            >
+                              <Trash2 className="h-3 w-3" aria-hidden="true" />
+                              <span>{t("admin.actionDelete")}</span>
+                            </button>
                           )}
                         </div>
                       </td>
@@ -1235,6 +1378,231 @@ export default function AdminOpsPage() {
           )}
         </section>
       </div>
+
+      {/* Edit User Modal */}
+      {editingUser && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-user-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: "rgba(9, 9, 11, 0.8)" }}
+        >
+          <div
+            className="w-full max-w-lg rounded-xl border p-6 space-y-4"
+            style={{
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border-strong)",
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="edit-user-modal-title" className="text-base font-bold">
+                {t("admin.editModalTitle")} · {editingUser.username}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                aria-label={t("admin.cancel")}
+                className="h-8 w-8 rounded-lg border flex items-center justify-center cursor-pointer"
+                style={{
+                  backgroundColor: "var(--bg-subtle)",
+                  borderColor: "var(--border)",
+                  color: "var(--text-secondary)",
+                }}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => void handleSaveEditUser(e)}
+              className="space-y-3"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="space-y-1 text-xs">
+                  <span style={{ color: "var(--text-secondary)" }}>
+                    {t("auth.usernameLabel")}
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={editUsername}
+                    onChange={(e) => setEditUsername(e.target.value)}
+                    className="w-full rounded-lg border px-3 py-2 text-xs"
+                    style={{
+                      backgroundColor: "var(--bg-subtle)",
+                      borderColor: "var(--border)",
+                      color: "var(--text-primary)",
+                    }}
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span style={{ color: "var(--text-secondary)" }}>
+                    {t("auth.emailLabel")}
+                  </span>
+                  <input
+                    type="email"
+                    required
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    className="w-full rounded-lg border px-3 py-2 text-xs"
+                    style={{
+                      backgroundColor: "var(--bg-subtle)",
+                      borderColor: "var(--border)",
+                      color: "var(--text-primary)",
+                    }}
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span style={{ color: "var(--text-secondary)" }}>
+                    {t("admin.editRoleLabel")}
+                  </span>
+                  <select
+                    value={editRole}
+                    onChange={(e) => setEditRole(e.target.value as UserRole)}
+                    className="w-full rounded-lg border px-3 py-2 text-xs"
+                    style={{
+                      backgroundColor: "var(--bg-subtle)",
+                      borderColor: "var(--border)",
+                      color: "var(--text-primary)",
+                    }}
+                  >
+                    <option value="player">player</option>
+                    <option value="mod">mod</option>
+                    <option value="senior_mod">senior_mod</option>
+                    <option value="admin">admin</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span style={{ color: "var(--text-secondary)" }}>
+                    {t("admin.editTrustTierLabel")}
+                  </span>
+                  <select
+                    value={editTrustTier}
+                    onChange={(e) =>
+                      setEditTrustTier(Number(e.target.value) as TrustTier)
+                    }
+                    className="w-full rounded-lg border px-3 py-2 text-xs"
+                    style={{
+                      backgroundColor: "var(--bg-subtle)",
+                      borderColor: "var(--border)",
+                      color: "var(--text-primary)",
+                    }}
+                  >
+                    <option value={0}>Tier 0 (Steam 50h+)</option>
+                    <option value={1}>Tier 1 (SMS Verified)</option>
+                    <option value={2}>Tier 2 (High-Value Prize)</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span style={{ color: "var(--text-secondary)" }}>
+                    {t("admin.testGenElo2v2")}
+                  </span>
+                  <input
+                    type="number"
+                    min={100}
+                    max={3500}
+                    value={editElo2v2}
+                    onChange={(e) => setEditElo2v2(Number(e.target.value))}
+                    className="w-full rounded-lg border px-3 py-2 text-xs font-mono-num"
+                    style={{
+                      backgroundColor: "var(--bg-subtle)",
+                      borderColor: "var(--border)",
+                      color: "var(--text-primary)",
+                    }}
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span style={{ color: "var(--text-secondary)" }}>
+                    {t("admin.testGenElo3v3")}
+                  </span>
+                  <input
+                    type="number"
+                    min={100}
+                    max={3500}
+                    value={editElo3v3}
+                    onChange={(e) => setEditElo3v3(Number(e.target.value))}
+                    className="w-full rounded-lg border px-3 py-2 text-xs font-mono-num"
+                    style={{
+                      backgroundColor: "var(--bg-subtle)",
+                      borderColor: "var(--border)",
+                      color: "var(--text-primary)",
+                    }}
+                  />
+                </label>
+              </div>
+
+              <label className="space-y-1 text-xs block">
+                <span style={{ color: "var(--text-secondary)" }}>
+                  {t("admin.editNewPasswordLabel")}
+                </span>
+                <input
+                  type="password"
+                  value={editNewPassword}
+                  onChange={(e) => setEditNewPassword(e.target.value)}
+                  placeholder="••••••••••"
+                  className="w-full rounded-lg border px-3 py-2 text-xs"
+                  style={{
+                    backgroundColor: "var(--bg-subtle)",
+                    borderColor: "var(--border)",
+                    color: "var(--text-primary)",
+                  }}
+                />
+              </label>
+
+              <label className="space-y-1 text-xs block">
+                <span style={{ color: "var(--text-secondary)" }}>
+                  {t("admin.editReasonLabel")}
+                </span>
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  value={editReason}
+                  onChange={(e) => setEditReason(e.target.value)}
+                  className="w-full rounded-lg border px-3 py-2 text-xs"
+                  style={{
+                    backgroundColor: "var(--bg-subtle)",
+                    borderColor: "var(--border)",
+                    color: "var(--text-primary)",
+                  }}
+                />
+              </label>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="rounded-lg border px-4 py-2 text-xs font-semibold cursor-pointer"
+                  style={{
+                    backgroundColor: "var(--bg-subtle)",
+                    borderColor: "var(--border)",
+                    color: "var(--text-secondary)",
+                  }}
+                >
+                  {t("admin.cancel")}
+                </button>
+                <button
+                  type="submit"
+                  disabled={editBusy}
+                  className="rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  style={{
+                    backgroundColor: "var(--accent)",
+                    color: "var(--accent-foreground)",
+                  }}
+                >
+                  {t("admin.editSaveButton")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

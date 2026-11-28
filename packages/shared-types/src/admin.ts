@@ -88,6 +88,33 @@ export const AdminUnbanUserRequestSchema = z.object({
 });
 export type AdminUnbanUserRequest = z.infer<typeof AdminUnbanUserRequestSchema>;
 
+export const AdminUpdateUserRequestSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(3)
+    .max(32)
+    .regex(/^[a-zA-Z0-9_]+$/)
+    .optional(),
+  email: z.string().trim().email().max(255).optional(),
+  role: UserRoleSchema.optional(),
+  trustTier: TrustTierSchema.optional(),
+  newPassword: z.string().min(10).max(128).optional(),
+  elo2v2: z.coerce.number().int().min(100).max(3500).optional(),
+  elo3v3: z.coerce.number().int().min(100).max(3500).optional(),
+  reason: z.string().trim().min(3).max(500),
+});
+export type AdminUpdateUserRequest = z.infer<
+  typeof AdminUpdateUserRequestSchema
+>;
+
+export const AdminDeleteUserRequestSchema = z.object({
+  reason: z.string().trim().min(3).max(500),
+});
+export type AdminDeleteUserRequest = z.infer<
+  typeof AdminDeleteUserRequestSchema
+>;
+
 export const AdminToggleRegionRequestSchema = z.object({
   enabled: z.boolean(),
   reason: z.string().trim().min(3).max(500),

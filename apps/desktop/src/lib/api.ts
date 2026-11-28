@@ -39,10 +39,11 @@ async function requestJson<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
+  const hasBody = options?.body !== undefined;
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(hasBody ? { "Content-Type": "application/json" } : {}),
       ...(options?.headers ?? {}),
     },
   });

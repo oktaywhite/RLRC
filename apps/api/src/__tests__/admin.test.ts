@@ -1,4 +1,7 @@
-import { AdminCreateTestUsersRequestSchema } from "@rlrc/shared-types";
+import {
+  AdminCreateTestUsersRequestSchema,
+  AdminUpdateUserRequestSchema,
+} from "@rlrc/shared-types";
 import { describe, expect, it } from "vitest";
 import { signAccessToken } from "../auth/crypto.js";
 import { loadConfig } from "../config.js";
@@ -64,6 +67,34 @@ describe("Basic Ops Admin Console RBAC & Dev-Only Guard", () => {
       payload: { count: 2 },
     });
     expect(forbiddenTestUsers.statusCode).toBe(403);
+
+    const forbiddenEdit = await app.inject({
+      method: "PATCH",
+      url: "/api/v1/admin/users/00000000-0000-4000-8000-000000000010",
+      headers: { Authorization: `Bearer ${playerToken}` },
+      payload: { username: "hacked", reason: "unauthorized" },
+    });
+    expect(forbiddenEdit.statusCode).toBe(403);
+
+    const forbiddenDelete = await app.inject({
+      method: "DELETE",
+      url: "/api/v1/admin/users/00000000-0000-4000-8000-000000000010",
+      headers: { Authorization: `Bearer ${playerToken}` },
+      payload: { reason: "unauthorized" },
+    });
+    expect(forbiddenDelete.statusCode).toBe(403);
+
+    const editSchemaOk = AdminUpdateUserRequestSchema.safeParse({
+      username: "pilot_updated",
+      elo2v2: 1450,
+      reason: "Test Elo adjustment",
+    });
+    expect(editSchemaOk.success).toBe(true);
+
+    const editSchemaMissingReason = AdminUpdateUserRequestSchema.safeParse({
+      username: "pilot_updated",
+    });
+    expect(editSchemaMissingReason.success).toBe(false);
 
     await app.close();
   });

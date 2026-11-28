@@ -236,6 +236,16 @@
     "noMatches": "No matches recorded yet.",
     "noAuditLogs": "No admin actions logged yet.",
     "regionEnable": "Enable",
-    "regionDisable": "Disable"
+    "regionDisable": "Disable",
+    "actionEdit": "Edit",
+    "actionDelete": "Delete",
+    "confirmDelete": "Confirm",
+    "cancel": "Cancel",
+    "editModalTitle": "Edit Player Account",
+    "editRoleLabel": "Role",
+    "editTrustTierLabel": "Trust Tier",
+    "editNewPasswordLabel": "New Password (optional, min 10 chars)",
+    "editReasonLabel": "Audit Reason (mandatory)",
+    "editSaveButton": "Save Changes"
   }
 }

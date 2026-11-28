@@ -60,6 +60,7 @@ export function SocialDock({
   const { t } = useTranslation();
   const [usernameDraft, setUsernameDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
   const handleAddSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -470,31 +471,74 @@ export function SocialDock({
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => void onInviteFriendToParty(friend.userId)}
-                        title={t("matchmaking.friendsInviteParty")}
-                        aria-label={t("matchmaking.friendsInviteParty")}
-                        className="h-7 px-2 rounded-md border inline-flex items-center gap-1 text-[10.5px] font-semibold cursor-pointer"
-                        style={{
-                          backgroundColor: "var(--bg)",
-                          borderColor: "var(--border-strong)",
-                          color: "var(--text-primary)",
-                        }}
-                      >
-                        <Send className="h-3 w-3" aria-hidden="true" />
-                        <span>{t("matchmaking.friendsInviteParty")}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void onRemoveFriend(friend.friendshipId)}
-                        title={t("matchmaking.friendsRemove")}
-                        aria-label={t("matchmaking.friendsRemove")}
-                        className="h-7 w-7 rounded-md flex items-center justify-center cursor-pointer"
-                        style={{ color: "var(--text-muted)" }}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
+                      {confirmRemoveId === friend.friendshipId ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmRemoveId(null);
+                              void onRemoveFriend(friend.friendshipId);
+                            }}
+                            className="h-7 px-2 rounded-md border text-[10.5px] font-bold cursor-pointer"
+                            style={{
+                              backgroundColor: "var(--danger-bg)",
+                              borderColor: "var(--danger)",
+                              color: "var(--danger)",
+                            }}
+                          >
+                            {t("matchmaking.friendsRemove")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmRemoveId(null)}
+                            aria-label="Cancel remove friend"
+                            className="h-7 w-7 rounded-md border flex items-center justify-center cursor-pointer"
+                            style={{
+                              backgroundColor: "var(--bg)",
+                              borderColor: "var(--border)",
+                              color: "var(--text-secondary)",
+                            }}
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void onInviteFriendToParty(friend.userId)
+                            }
+                            title={t("matchmaking.friendsInviteParty")}
+                            aria-label={t("matchmaking.friendsInviteParty")}
+                            className="h-7 px-2 rounded-md border inline-flex items-center gap-1 text-[10.5px] font-semibold cursor-pointer"
+                            style={{
+                              backgroundColor: "var(--bg)",
+                              borderColor: "var(--border-strong)",
+                              color: "var(--text-primary)",
+                            }}
+                          >
+                            <Send className="h-3 w-3" aria-hidden="true" />
+                            <span>{t("matchmaking.friendsInviteParty")}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmRemoveId(friend.friendshipId)
+                            }
+                            title={t("matchmaking.friendsRemove")}
+                            aria-label={t("matchmaking.friendsRemove")}
+                            className="h-7 w-7 rounded-md border flex items-center justify-center cursor-pointer"
+                            style={{
+                              backgroundColor: "var(--bg)",
+                              borderColor: "var(--border)",
+                              color: "var(--danger)",
+                            }}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))}
