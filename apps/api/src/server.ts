@@ -9,6 +9,7 @@ import {
 } from "@rlrc/shared-types";
 import Fastify, { type FastifyInstance } from "fastify";
 import { Redis } from "ioredis";
+import { registerAdminRoutes } from "./admin/routes.js";
 import { registerAuthRoutes } from "./auth/routes.js";
 import type { ApiConfig } from "./config.js";
 import { MatchmakingCoordinator } from "./matchmaking/engine.js";
@@ -90,6 +91,7 @@ export async function buildServer(
   registerRegionRoutes(app, db, coordinator);
   registerSocialRoutes(app, config, db, wsGateway);
   registerMatchmakingRoutes(app, config, coordinator);
+  registerAdminRoutes(app, config, db, state, wsGateway, coordinator);
   registerWsGateway(app, config, wsGateway, () => coordinator);
 
   app.get("/health", async () => {
