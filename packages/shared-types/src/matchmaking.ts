@@ -90,6 +90,14 @@ export const CreatePartyRequestSchema = z.object({
 });
 export type CreatePartyRequest = z.infer<typeof CreatePartyRequestSchema>;
 
+export const UpdatePartySettingsRequestSchema = z.object({
+  region: RegionCodeSchema,
+  mode: GameModeSchema,
+});
+export type UpdatePartySettingsRequest = z.infer<
+  typeof UpdatePartySettingsRequestSchema
+>;
+
 export const JoinPartyByCodeRequestSchema = z.object({
   inviteCode: z.string().trim().min(6).max(12),
 });
@@ -301,6 +309,20 @@ export const WsServerEventSchema = z.discriminatedUnion("type", [
     type: z.literal("presence_updated"),
     userId: z.string().uuid(),
     presence: PresenceStatusSchema,
+  }),
+  z.object({
+    type: z.literal("friend_request_received"),
+    request: FriendDtoSchema,
+  }),
+  z.object({
+    type: z.literal("friends_updated"),
+    reason: z.enum([
+      "request_sent",
+      "request_accepted",
+      "request_declined",
+      "friend_removed",
+    ]),
+    actorUsername: z.string().optional(),
   }),
   z.object({
     type: z.literal("maintenance_notice"),

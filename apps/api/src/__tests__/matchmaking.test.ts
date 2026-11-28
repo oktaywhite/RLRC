@@ -177,6 +177,51 @@ describe("Phase 1.4 Matchmaking, Party, Regions, Room Crypto & WS Gateway", () =
     ).toBe(true);
   });
 
+  it("triggers disconnect/reconnect lifecycle hooks and validates party settings route protection", async () => {
+    const gateway = new WsGateway(null, () => false);
+    const events: string[] = [];
+
+    gateway.setHydrationProvider({
+      async getHydrationPayload() {
+        return gateway.buildDefaultHydration();
+      },
+      async handleWsLobbyChat() {},
+      async getActiveRegions() {
+        return ["EU", "NA-E"];
+      },
+      onUserConnected(uid) {
+        events.push(`connect:${uid}`);
+      },
+      onUserDisconnected(uid) {
+        events.push(`disconnect:${uid}`);
+      },
+    });
+
+    const sock: MinimalWebSocket = {
+      readyState: 1,
+      send() {},
+      close() {},
+      on() {},
+    };
+    const uid = "00000000-0000-4000-8000-000000000042";
+
+    gateway.registerConnection(uid, sock);
+    expect(gateway.hasActiveConnection(uid)).toBe(true);
+    gateway.unregisterConnection(uid, sock);
+    expect(gateway.hasActiveConnection(uid)).toBe(false);
+    expect(events).toEqual([`connect:${uid}`, `disconnect:${uid}`]);
+
+    const config = loadConfig({ NODE_ENV: "test" });
+    const { app } = await buildServer(config);
+    const settingsRes = await app.inject({
+      method: "PATCH",
+      url: "/api/v1/party/settings",
+      payload: { region: "EU", mode: "3v3" },
+    });
+    expect(settingsRes.statusCode).toBe(401);
+    await app.close();
+  });
+
   it("serves regional ping probe, region status, honest empty queue counts, and blocks VPN on queue join", async () => {
     const config = loadConfig({ NODE_ENV: "test" });
     const { app } = await buildServer(config);

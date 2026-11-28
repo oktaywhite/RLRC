@@ -190,6 +190,9 @@
     "chatSend": "Send",
     "chatEmpty": "No messages yet. Coordinate private match setup here.",
     "opponentMasked": "Opponent",
-    "alarmVolumeLabel": "Ready-Check Alarm Volume"
+    "alarmVolumeLabel": "Ready-Check Alarm Volume",
+    "leaderOnlySettingsHint": "Only the party leader can change mode or region.",
+    "friendRequestBanner": "Friend request from",
+    "friendAcceptedNotice": "is now on your friends list."
   }
 }

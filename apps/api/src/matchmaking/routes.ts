@@ -6,6 +6,7 @@ import {
   QueueJoinRequestSchema,
   ReadyCheckRespondRequestSchema,
   SendLobbyChatRequestSchema,
+  UpdatePartySettingsRequestSchema,
 } from "@rlrc/shared-types";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { requireAuth } from "../auth/routes.js";
@@ -65,6 +66,27 @@ export function registerMatchmakingRoutes(
     }
     try {
       const party = await coordinator.createOrGetParty(
+        claims.sub,
+        parsed.data.region,
+        parsed.data.mode
+      );
+      return { party };
+    } catch (err) {
+      return handleError(reply, err);
+    }
+  });
+
+  app.patch("/api/v1/party/settings", async (req, reply) => {
+    const claims = await requireAuth(req, reply, config);
+    if (!claims) return;
+    const parsed = UpdatePartySettingsRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return reply
+        .code(400)
+        .send({ code: "VALIDATION_ERROR", issues: parsed.error.issues });
+    }
+    try {
+      const party = await coordinator.updatePartySettings(
         claims.sub,
         parsed.data.region,
         parsed.data.mode

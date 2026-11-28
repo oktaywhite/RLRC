@@ -5,6 +5,7 @@ import {
   THEMES,
   type AuthSessionResponse,
   type AuthUserDto,
+  type FriendDto,
   type FriendListResponse,
   type GameMode,
   type HwidFingerprintPayload,
@@ -68,8 +69,13 @@ import {
   sendFriendRequest,
   sendLobbyChat,
   sendSecurityHeartbeat,
+  updatePartySettings,
 } from "./lib/api";
-import { playReadyCheckAlarm, triggerDesktopNotification } from "./lib/sound";
+import {
+  playReadyCheckAlarm,
+  playSocialChime,
+  triggerDesktopNotification,
+} from "./lib/sound";
 import {
   clearRefreshTokenKeyring,
   getDeviceHwidHashes,
@@ -122,6 +128,9 @@ export function App() {
   const [incomingInvite, setIncomingInvite] = useState<PartyInviteDto | null>(
     null
   );
+  const [incomingFriendRequest, setIncomingFriendRequest] =
+    useState<FriendDto | null>(null);
+  const [socialNotice, setSocialNotice] = useState<string | null>(null);
   const [queueBusy, setQueueBusy] = useState(false);
   const [readyCheckBusy, setReadyCheckBusy] = useState(false);
   const [queueError, setQueueError] = useState<string | null>(null);
@@ -129,7 +138,21 @@ export function App() {
 
   const alarmVolumeRef = useRef(alarmVolume);
   alarmVolumeRef.current = alarmVolume;
+  const tRef = useRef(t);
+  tRef.current = t;
   const wsClientRef = useRef<ReconnectingWsClient | null>(null);
+  const socialNoticeTimerRef = useRef<number | null>(null);
+
+  const showSocialNotice = useCallback((message: string) => {
+    setSocialNotice(message);
+    if (socialNoticeTimerRef.current !== null) {
+      window.clearTimeout(socialNoticeTimerRef.current);
+    }
+    socialNoticeTimerRef.current = window.setTimeout(() => {
+      setSocialNotice(null);
+      socialNoticeTimerRef.current = null;
+    }, 5_000);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -190,6 +213,8 @@ export function App() {
       setReadyCheck(null);
       setActiveMatch(null);
       setIncomingInvite(null);
+      setIncomingFriendRequest(null);
+      setSocialNotice(null);
       return;
     }
 
@@ -287,11 +312,20 @@ export function App() {
       switch (event.type) {
         case "hydrated": {
           setMaintenanceMode(event.maintenanceMode);
-          if (event.party !== undefined) setParty(event.party);
+          if (event.party !== undefined) {
+            setParty(event.party);
+            if (event.party) {
+              setSelectedRegion(event.party.region);
+              setSelectedMode(event.party.mode);
+            }
+          }
           if (event.queueTicket !== undefined) setQueueTicket(event.queueTicket);
           if (event.readyCheck !== undefined) setReadyCheck(event.readyCheck);
           if (event.activeMatch !== undefined) setActiveMatch(event.activeMatch);
           if (event.queueCounts) setQueueCounts(event.queueCounts);
+          if (accessToken) {
+            void refreshFriendsList(accessToken);
+          }
           break;
         }
         case "queue_counts": {
@@ -308,7 +342,36 @@ export function App() {
         }
         case "party_invite_received": {
           setIncomingInvite(event.invite);
+          playSocialChime(alarmVolumeRef.current);
           void requestMatchAttention(false);
+          break;
+        }
+        case "friend_request_received": {
+          setIncomingFriendRequest(event.request);
+          playSocialChime(alarmVolumeRef.current);
+          void requestMatchAttention(false);
+          triggerDesktopNotification(
+            `${BRAND_CONFIG.shortName} — ${tRef.current("matchmaking.friendRequestBanner")} ${event.request.username}`,
+            `${event.request.username}`
+          );
+          if (accessToken) {
+            void refreshFriendsList(accessToken);
+          }
+          break;
+        }
+        case "friends_updated": {
+          if (accessToken) {
+            void refreshFriendsList(accessToken);
+          }
+          if (event.reason === "request_accepted") {
+            setIncomingFriendRequest(null);
+            if (event.actorUsername) {
+              showSocialNotice(
+                `${event.actorUsername} ${tRef.current("matchmaking.friendAcceptedNotice")}`
+              );
+              playSocialChime(alarmVolumeRef.current);
+            }
+          }
           break;
         }
         case "queue_updated": {
@@ -401,11 +464,20 @@ export function App() {
     wsClientRef.current = client;
     client.start();
 
+    // Immediately close WS cleanly on tab/app exit so server starts disconnect eviction promptly
+    const handlePageHide = () => {
+      client.stop();
+    };
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("beforeunload", handlePageHide);
+
     return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("beforeunload", handlePageHide);
       client.stop();
       wsClientRef.current = null;
     };
-  }, [session?.accessToken]);
+  }, [session?.accessToken, refreshFriendsList, showSocialNotice]);
 
   const handleLocaleChange = (nextLocale: SupportedLocale) => {
     void i18n.changeLanguage(nextLocale);
@@ -433,6 +505,34 @@ export function App() {
   };
 
   // Phase 1.4 Action Handlers
+  const handleSelectMode = (nextMode: GameMode) => {
+    if (party && session && party.leaderUserId !== session.user.id) {
+      return;
+    }
+    setSelectedMode(nextMode);
+    if (party && session && !queueTicket) {
+      void updatePartySettings(session.accessToken, selectedRegion, nextMode)
+        .then((res) => setParty(res.party))
+        .catch((err) => {
+          if (err instanceof ApiError) setQueueError(err.message);
+        });
+    }
+  };
+
+  const handleSelectRegion = (nextRegion: RegionCode) => {
+    if (party && session && party.leaderUserId !== session.user.id) {
+      return;
+    }
+    setSelectedRegion(nextRegion);
+    if (party && session && !queueTicket) {
+      void updatePartySettings(session.accessToken, nextRegion, selectedMode)
+        .then((res) => setParty(res.party))
+        .catch((err) => {
+          if (err instanceof ApiError) setQueueError(err.message);
+        });
+    }
+  };
+
   const handleCreateParty = async () => {
     if (!session) return;
     setQueueError(null);
@@ -872,9 +972,9 @@ export function App() {
             <LobbyStage
               session={session}
               selectedRegion={selectedRegion}
-              onSelectRegion={setSelectedRegion}
+              onSelectRegion={handleSelectRegion}
               selectedMode={selectedMode}
-              onSelectMode={setSelectedMode}
+              onSelectMode={handleSelectMode}
               streamerMode={streamerMode}
               deviceHwid={deviceHwid}
               securityStatus={securityStatus}
@@ -1174,6 +1274,8 @@ export function App() {
           apiConnected={liveConnected}
           friendData={friendData}
           incomingInvite={incomingInvite}
+          incomingFriendRequest={incomingFriendRequest}
+          socialNotice={socialNotice}
           socialError={socialError}
           onOpenAccount={() => setActiveNav("account")}
           onAddFriend={handleAddFriend}
@@ -1182,6 +1284,7 @@ export function App() {
           onInviteFriendToParty={handleInviteFriendToParty}
           onAcceptPartyInvite={handleJoinPartyCode}
           onDismissPartyInvite={() => setIncomingInvite(null)}
+          onDismissFriendRequest={() => setIncomingFriendRequest(null)}
         />
       </div>
     </div>

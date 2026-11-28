@@ -29,6 +29,8 @@ export interface HydrationProvider {
     body: string
   ): Promise<void>;
   getActiveRegions(): Promise<RegionCode[]>;
+  onUserConnected?(userId: string): void;
+  onUserDisconnected?(userId: string): void;
 }
 
 const WS_OPEN = 1;
@@ -68,6 +70,8 @@ export class WsGateway {
       }
       set.add(socket);
 
+      this.hydrationProvider?.onUserConnected?.(userId);
+
       if (wasOffline) {
         const effective = this.getUserPresence(userId);
         void this.persistPresence(userId, effective);
@@ -89,6 +93,7 @@ export class WsGateway {
     set.delete(socket);
     if (set.size === 0) {
       this.userSockets.delete(userId);
+      this.hydrationProvider?.onUserDisconnected?.(userId);
       const effective = this.getUserPresence(userId);
       void this.persistPresence(userId, effective);
       this.broadcastAll({
@@ -97,6 +102,11 @@ export class WsGateway {
         presence: effective,
       });
     }
+  }
+
+  hasActiveConnection(userId: string): boolean {
+    const sockets = this.userSockets.get(userId);
+    return Boolean(sockets && sockets.size > 0);
   }
 
   setUserActivityStatus(userId: string, status: PresenceStatus | null): void {

@@ -190,6 +190,9 @@
     "chatSend": "Gonder",
     "chatEmpty": "Henuz mesaj yok. Ozel mac kurulumunu buradan koordine edebilirsiniz.",
     "opponentMasked": "Rakip",
-    "alarmVolumeLabel": "Hazirlik Alarmi Ses Seviyesi"
+    "alarmVolumeLabel": "Hazirlik Alarmi Ses Seviyesi",
+    "leaderOnlySettingsHint": "Oyun modunu ve bolgeyi yalnizca parti lideri degistirebilir.",
+    "friendRequestBanner": "Arkadaslik istegi:",
+    "friendAcceptedNotice": "artik arkadas listende."
   }
 }

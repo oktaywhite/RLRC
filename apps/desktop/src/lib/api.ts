@@ -237,6 +237,18 @@ export function createOrGetParty(
   });
 }
 
+export function updatePartySettings(
+  accessToken: string,
+  region: RegionCode,
+  mode: GameMode
+): Promise<{ party: PartyDto }> {
+  return requestJson("/api/v1/party/settings", {
+    method: "PATCH",
+    headers: authHeader(accessToken),
+    body: JSON.stringify({ region, mode }),
+  });
+}
+
 export function joinPartyByCode(
   accessToken: string,
   inviteCode: string

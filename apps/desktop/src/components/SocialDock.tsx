@@ -1,5 +1,6 @@
 import type {
   AuthSessionResponse,
+  FriendDto,
   FriendListResponse,
   PartyInviteDto,
   PresenceStatus,
@@ -22,6 +23,8 @@ interface SocialDockProps {
   apiConnected: boolean;
   friendData: FriendListResponse | null;
   incomingInvite: PartyInviteDto | null;
+  incomingFriendRequest: FriendDto | null;
+  socialNotice: string | null;
   socialError: string | null;
   onOpenAccount: () => void;
   onAddFriend: (username: string) => Promise<void>;
@@ -30,6 +33,7 @@ interface SocialDockProps {
   onInviteFriendToParty: (userId: string) => Promise<void>;
   onAcceptPartyInvite: (inviteCode: string) => Promise<void>;
   onDismissPartyInvite: () => void;
+  onDismissFriendRequest: () => void;
 }
 
 /**
@@ -41,6 +45,8 @@ export function SocialDock({
   apiConnected,
   friendData,
   incomingInvite,
+  incomingFriendRequest,
+  socialNotice,
   socialError,
   onOpenAccount,
   onAddFriend,
@@ -49,6 +55,7 @@ export function SocialDock({
   onInviteFriendToParty,
   onAcceptPartyInvite,
   onDismissPartyInvite,
+  onDismissFriendRequest,
 }: SocialDockProps) {
   const { t } = useTranslation();
   const [usernameDraft, setUsernameDraft] = useState("");
@@ -155,6 +162,82 @@ export function SocialDock({
           {session ? `T${session.user.trustTier}` : "—"}
         </span>
       </button>
+
+      {/* Incoming Real-Time Friend Request Notification Banner */}
+      {incomingFriendRequest && (
+        <div
+          role="status"
+          className="shrink-0 px-4 py-3 border-b space-y-2"
+          style={{
+            backgroundColor: "var(--tone-blue-bg)",
+            borderColor: "var(--tone-blue)",
+          }}
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+            <span className="truncate">
+              {t("matchmaking.friendRequestBanner")}{" "}
+              <strong style={{ color: "var(--tone-blue)" }}>
+                {incomingFriendRequest.username}
+              </strong>
+            </span>
+            <button
+              type="button"
+              onClick={onDismissFriendRequest}
+              aria-label="Dismiss notification"
+              className="cursor-pointer"
+              style={{ color: "var(--text-muted)" }}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onDismissFriendRequest();
+                void onRespondFriend(incomingFriendRequest.friendshipId, true);
+              }}
+              className="flex-1 rounded-md py-1.5 text-[11px] font-bold uppercase cursor-pointer"
+              style={{
+                backgroundColor: "var(--accent)",
+                color: "var(--accent-foreground)",
+              }}
+            >
+              {t("matchmaking.friendsAccept")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onDismissFriendRequest();
+                void onRespondFriend(incomingFriendRequest.friendshipId, false);
+              }}
+              className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
+              style={{
+                backgroundColor: "var(--bg)",
+                borderColor: "var(--border)",
+                color: "var(--text-secondary)",
+              }}
+            >
+              {t("matchmaking.friendsDecline")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Live Social Confirmation Notice (e.g. Friend Request Accepted) */}
+      {socialNotice && (
+        <div
+          role="status"
+          className="shrink-0 px-4 py-2.5 border-b text-xs font-medium"
+          style={{
+            backgroundColor: "var(--success-bg)",
+            borderColor: "var(--success)",
+            color: "var(--success)",
+          }}
+        >
+          {socialNotice}
+        </div>
+      )}
 
       {/* Incoming Real-Time Party Invite Banner */}
       {incomingInvite && (

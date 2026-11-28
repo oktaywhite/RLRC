@@ -197,6 +197,18 @@ export function registerSocialRoutes(
           .set({ status: "accepted", updatedAt: new Date() })
           .where(eq(friendships.id, match.id))
           .returning();
+
+        gateway.sendToUser(target.id, {
+          type: "friends_updated",
+          reason: "request_accepted",
+          actorUsername: claims.username,
+        });
+        gateway.sendToUser(claims.sub, {
+          type: "friends_updated",
+          reason: "request_accepted",
+          actorUsername: target.username,
+        });
+
         return reply.code(200).send({
           friendshipId: updated?.id ?? match.id,
           status: "accepted",
@@ -218,6 +230,44 @@ export function registerSocialRoutes(
         status: "pending",
       })
       .returning();
+
+    const [requesterRow] = await activeDb
+      .select({
+        username: users.username,
+        trustTier: users.trustTier,
+      })
+      .from(users)
+      .where(eq(users.id, claims.sub))
+      .limit(1);
+
+    if (created) {
+      const incomingDto: FriendDto = {
+        friendshipId: created.id,
+        userId: claims.sub,
+        username: requesterRow?.username ?? claims.username,
+        trustTier: (requesterRow?.trustTier === 1 ||
+        requesterRow?.trustTier === 2
+          ? requesterRow.trustTier
+          : 0) as TrustTier,
+        presence: gateway.getUserPresence(claims.sub),
+        status: "pending",
+        direction: "incoming",
+      };
+
+      gateway.sendToUser(target.id, {
+        type: "friend_request_received",
+        request: incomingDto,
+      });
+      gateway.sendToUser(target.id, {
+        type: "friends_updated",
+        reason: "request_sent",
+        actorUsername: incomingDto.username,
+      });
+      gateway.sendToUser(claims.sub, {
+        type: "friends_updated",
+        reason: "request_sent",
+      });
+    }
 
     return reply.code(201).send({
       friendshipId: created?.id,
@@ -262,6 +312,10 @@ export function registerSocialRoutes(
         await activeDb
           .delete(friendships)
           .where(eq(friendships.id, row.id));
+        gateway.broadcastToUsers([row.requesterId, row.addresseeId], {
+          type: "friends_updated",
+          reason: "request_declined",
+        });
         return { ok: true, status: "declined" };
       }
 
@@ -269,6 +323,23 @@ export function registerSocialRoutes(
         .update(friendships)
         .set({ status: "accepted", updatedAt: new Date() })
         .where(eq(friendships.id, row.id));
+
+      const [requesterRow] = await activeDb
+        .select({ username: users.username })
+        .from(users)
+        .where(eq(users.id, row.requesterId))
+        .limit(1);
+
+      gateway.sendToUser(row.requesterId, {
+        type: "friends_updated",
+        reason: "request_accepted",
+        actorUsername: claims.username,
+      });
+      gateway.sendToUser(row.addresseeId, {
+        type: "friends_updated",
+        reason: "request_accepted",
+        actorUsername: requesterRow?.username,
+      });
 
       return { ok: true, status: "accepted" };
     }
@@ -299,6 +370,10 @@ export function registerSocialRoutes(
     }
 
     await activeDb.delete(friendships).where(eq(friendships.id, row.id));
+    gateway.broadcastToUsers([row.requesterId, row.addresseeId], {
+      type: "friends_updated",
+      reason: "friend_removed",
+    });
     return { ok: true };
   });
 }

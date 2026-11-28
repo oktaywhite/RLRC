@@ -356,6 +356,11 @@ export class MatchmakingCoordinator implements HydrationProvider {
   private readonly readyChecks = new Map<string, InternalReadyCheck>();
   private readonly userToReadyCheckId = new Map<string, string>();
   private readonly noShowTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly disconnectTimers = new Map<
+    string,
+    ReturnType<typeof setTimeout>
+  >();
+  private readonly disconnectGraceMs: number;
 
   private readonly tickTimer: ReturnType<typeof setInterval>;
 
@@ -364,8 +369,9 @@ export class MatchmakingCoordinator implements HydrationProvider {
     private readonly db: DbClient | null,
     private readonly gateway: WsGateway,
     private readonly getMaintenanceMode: () => boolean,
-    options?: { enableBackgroundTicker?: boolean }
+    options?: { enableBackgroundTicker?: boolean; disconnectGraceMs?: number }
   ) {
+    this.disconnectGraceMs = options?.disconnectGraceMs ?? 5_000;
     this.gateway.setHydrationProvider(this);
     const shouldTick = options?.enableBackgroundTicker ?? true;
     this.tickTimer = setInterval(() => {
@@ -385,6 +391,43 @@ export class MatchmakingCoordinator implements HydrationProvider {
       clearTimeout(timer);
     }
     this.noShowTimers.clear();
+    for (const timer of this.disconnectTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.disconnectTimers.clear();
+  }
+
+  onUserConnected(userId: string): void {
+    const existing = this.disconnectTimers.get(userId);
+    if (existing) {
+      clearTimeout(existing);
+      this.disconnectTimers.delete(userId);
+    }
+  }
+
+  onUserDisconnected(userId: string): void {
+    const partyId = this.userToPartyId.get(userId);
+    if (!partyId) return;
+
+    const existing = this.disconnectTimers.get(userId);
+    if (existing) {
+      clearTimeout(existing);
+    }
+
+    const timer = setTimeout(() => {
+      this.disconnectTimers.delete(userId);
+      if (this.gateway.hasActiveConnection(userId)) return;
+      if (this.userToReadyCheckId.has(userId)) return;
+      void (async () => {
+        const activeMatch = await this.getActiveMatchForUser(userId).catch(
+          () => null
+        );
+        if (activeMatch) return;
+        await this.leaveParty(userId);
+      })();
+    }, this.disconnectGraceMs);
+    timer.unref();
+    this.disconnectTimers.set(userId, timer);
   }
 
   private requireDb(): DbClient {
@@ -631,6 +674,47 @@ export class MatchmakingCoordinator implements HydrationProvider {
     const dto = await this.serializeParty(db, party);
     this.gateway.sendToUser(userId, { type: "party_updated", party: dto });
     await this.syncHydrationForUsers([userId]);
+    return dto;
+  }
+
+  async updatePartySettings(
+    leaderUserId: string,
+    region: RegionCode,
+    mode: GameMode
+  ): Promise<PartyDto> {
+    const db = this.requireDb();
+    const partyId = this.userToPartyId.get(leaderUserId);
+    if (!partyId) {
+      return this.createOrGetParty(leaderUserId, region, mode);
+    }
+    const party = this.parties.get(partyId);
+    if (!party) {
+      throw new MatchmakingError(404, "PARTY_NOT_FOUND", "Party not found");
+    }
+    if (party.leaderUserId !== leaderUserId) {
+      throw new MatchmakingError(
+        403,
+        "NOT_PARTY_LEADER",
+        "Only the party leader can change playlist mode or region"
+      );
+    }
+    if (this.queueTickets.has(party.partyId)) {
+      throw new MatchmakingError(
+        409,
+        "PARTY_IN_QUEUE",
+        "Cancel matchmaking queue before changing mode or region"
+      );
+    }
+
+    party.region = region;
+    party.mode = mode;
+
+    const dto = await this.serializeParty(db, party);
+    this.gateway.broadcastToUsers(party.memberIds, {
+      type: "party_updated",
+      party: dto,
+    });
+    await this.syncHydrationForUsers(party.memberIds);
     return dto;
   }
 

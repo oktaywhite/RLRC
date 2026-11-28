@@ -47,6 +47,51 @@ export function playReadyCheckAlarm(volume: number): void {
   }
 }
 
+export function playSocialChime(volume: number): void {
+  const clamped = Math.max(0, Math.min(1, volume));
+  if (clamped <= 0 || typeof window === "undefined") return;
+
+  const AudioCtx =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext })
+      .webkitAudioContext;
+  if (!AudioCtx) return;
+
+  try {
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const notes = [587.33, 880]; // D5 -> A5 subtle social ping
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(
+        clamped * 0.18,
+        now + idx * 0.09 + 0.015
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        now + idx * 0.09 + 0.18
+      );
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.09);
+      osc.stop(now + idx * 0.09 + 0.2);
+    });
+
+    window.setTimeout(() => {
+      void ctx.close().catch(() => undefined);
+    }, 600);
+  } catch {
+    // Ignore autoplay restrictions
+  }
+}
+
 export function triggerDesktopNotification(title: string, body: string): void {
   if (typeof window === "undefined" || typeof Notification === "undefined") {
     return;

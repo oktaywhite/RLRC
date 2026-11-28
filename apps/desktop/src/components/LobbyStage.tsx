@@ -805,14 +805,20 @@ export function LobbyStage({
           >
             {(["2v2", "3v3"] as const).map((mode) => {
               const active = selectedMode === mode;
+              const locked = Boolean(queueTicket) || !isLocalLeader;
               return (
                 <button
                   key={mode}
                   type="button"
-                  disabled={Boolean(queueTicket)}
+                  disabled={locked}
                   onClick={() => onSelectMode(mode)}
                   aria-pressed={active}
-                  className="rounded-md px-3.5 py-2 text-xs font-bold font-mono-num transition-colors cursor-pointer disabled:opacity-50"
+                  title={
+                    !isLocalLeader
+                      ? t("matchmaking.leaderOnlySettingsHint")
+                      : undefined
+                  }
+                  className="rounded-md px-3.5 py-2 text-xs font-bold font-mono-num transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{
                     backgroundColor: active ? "var(--accent)" : "transparent",
                     color: active
@@ -838,14 +844,20 @@ export function LobbyStage({
             {LAUNCH_ACTIVE_REGIONS.map((region) => {
               const active = selectedRegion === region;
               const rtt = regionPings[region] ?? null;
+              const locked = Boolean(queueTicket) || !isLocalLeader;
               return (
                 <button
                   key={region}
                   type="button"
-                  disabled={Boolean(queueTicket)}
+                  disabled={locked}
                   onClick={() => onSelectRegion(region)}
                   aria-pressed={active}
-                  className="rounded-md px-3 py-1.5 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                  title={
+                    !isLocalLeader
+                      ? t("matchmaking.leaderOnlySettingsHint")
+                      : undefined
+                  }
+                  className="rounded-md px-3 py-1.5 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{
                     backgroundColor: active
                       ? "var(--surface-elevated)"
