@@ -8,7 +8,7 @@
 
 - **Proje / Çalışma Adı:** `RLRC` (`@rlrc/*`, `gg.rlrc.desktop` — placeholder; lansmanda `packages/shared-types/src/brand.config.ts` üzerinden değişecek)
 - **Amaç:** Rocket League (Windows 10/11 64-bit — Steam & Epic Games) için **EAC-uyumlu**, **Epic Community Tournament Guidelines uyumlu**, FACEIT tarzı profesyonel masaüstü rekabetçi platformu (2v2/3v3 Solo & Duo Queue, LiveKit Sesli Sohbet, Derin `.replay` Doğrulama, OpenSkill MMR, Çok Katmanlı Anti-Smurf/HWID Ban, Ops/Mod Admin Paneli, SaaS Premium & Dijital Ödül Mağazası).
-- **Mevcut Aşama:** **Faz 1.3 (5 Bileşenli Rust HWID/TPM, OS Keyring, Ban Evasion & Ceza Motoru) TAMAMLANDI** — **Sıradaki Görev: Faz 1.4 (Matchmaking, Sosyal, Party & Lobby Motoru)**.
+- **Mevcut Aşama:** **Faz 1.4 (Matchmaking, Sosyal, Party & Lobby Motoru) TAMAMLANDI** — **Sıradaki Görev: Faz 1.5 (LiveKit Takım Sesli Sohbeti)**.
 - **Depo / Git Durumu:** `main` dalında `origin` → `https://github.com/oktaywhite/RLRC.git` bağlı; doğrulanmış kilometre taşlarında **otomatik `git push origin main` aktif** (`AGENTS.md` §3).
 - **Kullanıcı Tercihi (Kalıcı Kural — `AGENTS.md` §2.4):** Manuel test edilmesi gereken adımlarda veya `apps/desktop` / `apps/web` görsel olarak incelenebilir yeni bir kilometre taşına ulaştığında kullanıcıya **mutlaka haber ver ve adım adım açma/test tarifini paylaş**.
 - **Temel Dosyalar:**
@@ -28,11 +28,11 @@
 | Görsel Yol Haritası (`ROADMAP_FLOW.svg`) | **Working (Done)** | 4 faz + 20 adım + çıkış kapıları hazır |
 | Yönetişim (`GEMINI.md`, `AGENTS.md`, `HANDOFF.md`) | **Working (Done)** | Anayasa, oturum protokolü, manuel test kuralı ve devir-teslim aktif |
 | Agent Skill Ekosistemi (`.agents/skills/`) | **Working (Done)** | 31/31 geçerli `SKILL.md` doğrulandı |
-| Monorepo, Rust MSVC & CI (`pnpm`, `turbo`, `Cargo.toml`, `.github/workflows/ci.yml`) | **Working (Verified)** | 7 TS paketi (`27/27` test) + 2 Rust crate (`12/12` MSVC native test) yeşil |
-| Paylaşılan Paketler (`@rlrc/shared-types`, `@rlrc/i18n`, `@rlrc/rating`, `@rlrc/db`) | **Working (Verified)** | `brand.config.ts`, Auth & Security/HWID/Sanction Zod şemaları, 6 WCAG AA tema (`tokens.css`), EN/TR çeviri, OpenSkill Plackett-Luce, 21 tablolu Drizzle PostgreSQL şeması |
+| Monorepo, Rust MSVC & CI (`pnpm`, `turbo`, `Cargo.toml`, `.github/workflows/ci.yml`) | **Working (Verified)** | 7 TS paketi (`34/34` test) + 2 Rust crate (`12/12` MSVC native test) yeşil |
+| Paylaşılan Paketler (`@rlrc/shared-types`, `@rlrc/i18n`, `@rlrc/rating`, `@rlrc/db`) | **Working (Verified)** | `brand.config.ts`, Auth, Security/HWID/Sanction & Matchmaking/Party/Lobby/WS Zod şemaları, 6 WCAG AA tema (`tokens.css`), EN/TR çeviri, OpenSkill Plackett-Luce, 21 tablolu Drizzle PostgreSQL şeması |
 | Yerel Altyapı (`infra/docker-compose.yml`, `.env`) | **Working (Running)** | Postgres 16 (healthy, 21 tablo migrated), Redis 7 (healthy), RustFS S3/R2 (`9000`/`9001`), LiveKit dev ayakta |
-| API, Auth & Güvenlik Motoru (`apps/api` — Fastify) | **Working (Phase 1.3)** | `/health`, `/ws` hydration, **Argon2id**, **HS256 JWT + Rotating Refresh Token**, **Steam ≥50sa / Epic Sandbox / Cross-Progression / Mock SMS**, **Double-Salted 5-Bileşenli HWID (`device_fingerprints`)**, **2+ Bileşen Oto `BAN_EVASION` Blokajı**, **VPN/Datacenter CIDR+ASN Engeli (CGNAT-güvenli, IP oto-ban yok)**, **Kademeli Dodge/No-Show/Leaver/Remake/Wrong-Mutator Ceza Motoru**, `/api/v1/security/heartbeat` & `/api/v1/security/status` |
-| Desktop App (`apps/desktop` — Tauri v2 + React/TS/Tailwind) | **Working Auth + Native HWID/Keyring + Game Client Shell** | **`replaycoach` Obsidian Matte Glass** (`#111113` / `#F7F7F5` Warm Alabaster) **`100vh` 4 bölgeli FACEIT / Valorant / LoL lobi mimarisi** (3 simetrik slot, Parti Lideri ortada, ping slotlu bölge seçimi). Canlı `/health`, **Account Auth/Cross-Progression**, **Rust 5-bileşenli yerel SHA-256 HWID/TPM (`hwid.rs`)**, **Windows Credential Manager Keyring (`keystore.rs`) otomatik oturum yenileme**, HWID heartbeat ve canlı yaptırım/ceza uyarı bandı çalışıyor. Queue / Friends / Voice / Lobby / Stats / Replays alanları **Ghost Skeleton Placeholder** durumundadır |
+| API, Auth, Güvenlik & Matchmaking Motoru (`apps/api` — Fastify) | **Working (Phase 1.4)** | `/health`, **Authenticated `/ws` Gateway (auto-reconnect + Redis/in-memory state hydration + presence + graceful drain)**, Argon2id + HS256 JWT + Rotating Refresh + Steam ≥50sa / Epic Sandbox / Mock SMS, Double-Salted 5-Bileşenli HWID + 2+ Bileşen Oto `BAN_EVASION`, VPN/ASN Engeli, Ceza Motoru, **`region_flags` + `/api/v1/regions/ping` RTT ölçümü**, **Arkadaşlık + Presence**, **Duo Party & Davet Kodu**, **2v2/3v3 Party-Matched Kuyruk + Yüksek-MMR Duo Kuralı**, **30sn Ready-Check (Dodge cezası + masum öncelikli requeue)**, **AES-256-GCM Şifreli Özel Maç Lobisi + 5dk No-Show Watchdog + Team/All Lobi Chat** |
+| Desktop App (`apps/desktop` — Tauri v2 + React/TS/Tailwind) | **Working Auth + HWID/Keyring + Live Matchmaking/Party/Lobby** | **`replaycoach` Obsidian Matte Glass** (`#111113` / `#F7F7F5` Warm Alabaster) **`100vh` 4 bölgeli FACEIT / Valorant / LoL lobi mimarisi**. Canlı `/health`, **Auto-Reconnecting WS + Hydration**, Account Auth/Cross-Progression, Rust 5-bileşenli HWID/TPM + Windows Credential Manager Keyring, **Windows Taskbar Attention (`request_match_attention`) + Web Audio Ready-Check Alarmı**, **Gerçek Bölgesel RTT Ping**, **Canlı Arkadaş/Presence & Tek Tık Duo Parti Daveti/Kodu**, **Canlı 2v2/3v3 Kuyruk & Ready-Check Overlay**, **Streamer Mode Maskeli Özel Maç Lobisi & Team/All Chat** çalışıyor. LiveKit Voice (Faz 1.5), Replay Watcher (Faz 1.6) ve OpenSkill Stats (Faz 1.7) **Ghost Skeleton Placeholder** durumundadır |
 | Web Portal & Ops Admin (`apps/web` — Next.js App Router) | **Placeholder (UI Shell)** | Responsive (`375px`–`1440px`), 6 tema & EN/TR seçicili üst bar, yasal feragatname. **Ana sayfa Leaderboard (Faz 2.1) ve `/admin` Ops Konsolu (Faz 1.7) Ghost Loader / Skeleton Placeholder durumundadır** |
 | Rust `.replay` Worker (`services/replay-worker` — `boxcars`) | **Working (Skeleton)** | `boxcars` + SHA-256 + Header vs. 30Hz Network Frame forgery çapraz doğrulama çekirdeği (`4/4` Rust testi yeşil). R2 indirme + tam frame yürütme Faz 1.6'da |
 
@@ -41,7 +41,7 @@
 ## Known Issues / Fake Data
 
 - **Sahte Veri Durumu:** **0 sahte veri.** Tüm backend'siz veri alanları `GEMINI.md` gereği dürüst durum rozeti ve **Ghost Loader / Skeleton Placeholder** olarak render edilir:
-  - `apps/desktop/src/App.tsx`: Queue başlatma (devre dışı, Faz 1.4), LiveKit Voice kartı (Faz 1.5), Replay Watcher kartı (Faz 1.6), Match Lobby / Friends & Party / Ratings & Stats ekranları.
+  - `apps/desktop/src/App.tsx`: LiveKit Voice dock (Faz 1.5), Replay Watcher sekmesi (Faz 1.6), Ratings & Stats sekmesi (Faz 1.7). Boş kuyrukta tahmini bekleme süresi (`null`) gizlenir; sunucu çevrimdışıyken ping `-- ms` gösterilir.
   - `apps/web/src/app/page.tsx`: Season Leaderboard tablosu (Faz 1.7 / Faz 2.1).
   - `apps/web/src/app/admin/page.tsx`: User & HWID Lookup, Active Lobbies & Stuck Matches, Immutable Audit Log kartları (Faz 1.2 & Faz 1.7; yalnızca `LAUNCH_ACTIVE_REGIONS` sabit mimari konfigürasyonu gösterilir).
 - **Faz 1.2 / 1.3 Bilinen Geçici Kapsam Notları:**
@@ -56,13 +56,11 @@
 
 ## Next Up (Öncelik Sırası)
 
-1. **[P0 — Faz 1.4] Matchmaking, Sosyal, Party & Lobby Motoru:**
-   - Fastify WS Gateway (auto-reconnect + Redis state hydration + graceful shutdown), EU + NA-E aktif (`region_flags`) + gerçek bölgesel RTT ping ölçümü, 2v2/3v3 party-matched kuyruk + Yüksek-MMR Duo kuralı + Ready-Check (ceza motoruna bağlı), Arkadaşlık + Duo Party daveti/kodu, Lobi Chat, Streamer Mode, Windows Native Toast/Attention/Alarm.
-2. **[P1 — Faz 1.5] LiveKit Takım Sesli Sohbeti:**
-   - Otomatik takım odası + JWT token + global PTT + Local Mute + çoklu maç rapor eşiğiyle oto `voice_chat_mute` (**0 ses kaydı**).
-3. **[P1 — Faz 1.6] EAC-Güvenli Derin `.replay` Doğrulama Hattı:**
+1. **[P0 — Faz 1.5] LiveKit Takım Sesli Sohbeti:**
+   - Otomatik takım odası (`match-<id>-blue` / `match-<id>-orange`) + LiveKit JWT token ucu + Desktop WebRTC bağlantısı + global PTT hotkey (Rust) + Local Mute + çoklu maç rapor eşiğiyle oto `voice_chat_mute` (**0 ses kaydı**).
+2. **[P1 — Faz 1.6] EAC-Güvenli Derin `.replay` Doğrulama Hattı:**
    - Tauri `notify` watcher + `boxcars` ön-kontrol + RustFS/R2 presigned upload + Rust `replay-worker` (**Header + 30Hz Network Frame gol doğrulaması**, GUID, `UniqueId`, mutator, forgery alarmı).
-4. **[P1 — Faz 1.7] OpenSkill Rating + Temel Ops Admin Panel (`/admin`) + Tauri Auto-Updater.**
+3. **[P1 — Faz 1.7] OpenSkill Rating + Temel Ops Admin Panel (`/admin`) + Tauri Auto-Updater.**
 
 ---
 
@@ -104,3 +102,8 @@
   - `apps/api/src/security/`: Server-peppered double-salted HWID + **2+ bileşen eşleşmesinde otomatik `BAN_EVASION`** (`hwid.ts`), CGNAT-güvenli VPN/Datacenter CIDR+ASN engeli + paylaşımlı IP moderatör inceleme bayrağı (`network.ts`), kademeli Dodge (`5dk→15dk→1sa→24sa`), No-Show/Leaver (`30dk→2sa→12sa→72sa`), 0–0 ≤60sn `REMAKE` ve yanlış mutator host ceza motoru (`penalties.ts`), `/api/v1/security/heartbeat` & `/api/v1/security/status` uç noktaları (`routes.ts`) ve Auth kayıt/giriş/refresh ban kapıları tamamlandı.
   - `apps/desktop`: `tauriBridge.ts` üzerinden açılışta OS Keyring otomatik oturum yenileme, HWID heartbeat, `AccountPanel` cihaz bütünlüğü kartı ve `LobbyStage` canlı yaptırım uyarı bandı bağlandı.
   - **Doğrulama:** `pnpm build` (7/7), `pnpm typecheck` (7/7), `pnpm lint` (7/7), `pnpm test` (**27/27 test**), `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (**12/12 Rust testi**, canlı Windows HWID testi dahil) **YEŞİL** → `origin/main` pushlandı.
+- **2026-11-28 (Oturum 4 — Faz 1.4 Matchmaking, Sosyal, Party, Lobby Motoru & WS Gateway):**
+  - `packages/shared-types/src/matchmaking.ts` & `packages/i18n`: Presence, Friends, Duo Party, Queue Counts/Tickets, Ready-Check, Active Match Lobby/Chat ve genişletilmiş typed WS olay şemaları + EN/TR çeviri anahtarları eklendi.
+  - `apps/api`: Authenticated WS Gateway + Redis state hydration + presence + graceful drain (`src/ws/gateway.ts`), AES-256-GCM oda/şifre şifrelemesi (`src/matchmaking/crypto.ts`), `region_flags` seed + `/api/v1/regions/ping` gerçek RTT ucu (`src/regions/routes.ts`), Arkadaşlık API (`src/social/routes.ts`), 2v2/3v3 Party-Matched Kuyruk + Yüksek-MMR Duo kuralı + 30sn Ready-Check (Faz 1.3 dodge cezası + masum öncelikli requeue) + 5dk No-Show Watchdog + Team/All Lobi Chat motoru (`src/matchmaking/engine.ts`, `routes.ts`) tamamlandı.
+  - `apps/desktop` & `src-tauri`: EAC-güvenli Windows görev çubuğu uyarısı (`request_match_attention`), exponential backoff `ReconnectingWsClient`, ayarlanabilir Web Audio Ready-Check alarmı (`sound.ts`), `ReadyCheckOverlay`, `MatchLobbyPanel` (Streamer Mode maskeli sessiz kopyalama + Team/All chat), canlı `LobbyStage` (gerçek ping, Duo kod/slot, FIND MATCH/CANCEL QUEUE) ve canlı `SocialDock` bağlandı.
+  - **Doğrulama:** `pnpm build` (7/7), `pnpm typecheck` (7/7), `pnpm lint` (7/7), `pnpm test` (**34/34 TS testi**, 7 yeni Faz 1.4 testi dahil), `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (**12/12 Rust testi**) **YEŞİL** → `origin/main` pushlandı.

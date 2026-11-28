@@ -6,14 +6,17 @@ import {
   HealthResponseSchema,
   LAUNCH_ACTIVE_REGIONS,
   THEMES,
-  WsClientEventSchema,
-  type WsServerEvent,
 } from "@rlrc/shared-types";
 import Fastify, { type FastifyInstance } from "fastify";
 import { Redis } from "ioredis";
 import { registerAuthRoutes } from "./auth/routes.js";
 import type { ApiConfig } from "./config.js";
+import { MatchmakingCoordinator } from "./matchmaking/engine.js";
+import { registerMatchmakingRoutes } from "./matchmaking/routes.js";
+import { registerRegionRoutes } from "./regions/routes.js";
 import { registerSecurityRoutes } from "./security/routes.js";
+import { registerSocialRoutes } from "./social/routes.js";
+import { registerWsGateway, WsGateway } from "./ws/gateway.js";
 
 export type PgPool = ReturnType<typeof createDbPool>;
 
@@ -27,6 +30,8 @@ export interface BuildServerResult {
   redis: Redis | null;
   db: DbClient | null;
   pgPool: PgPool | null;
+  wsGateway: WsGateway;
+  coordinator: MatchmakingCoordinator;
 }
 
 export async function buildServer(
@@ -71,8 +76,21 @@ export async function buildServer(
 
   await app.register(websocket);
 
+  const wsGateway = new WsGateway(redis, () => state.maintenanceMode);
+  const coordinator = new MatchmakingCoordinator(
+    config,
+    db,
+    wsGateway,
+    () => state.maintenanceMode,
+    { enableBackgroundTicker: config.NODE_ENV !== "test" }
+  );
+
   registerAuthRoutes(app, config, db);
   registerSecurityRoutes(app, config, db);
+  registerRegionRoutes(app, db, coordinator);
+  registerSocialRoutes(app, config, db, wsGateway);
+  registerMatchmakingRoutes(app, config, coordinator);
+  registerWsGateway(app, config, wsGateway, () => coordinator);
 
   app.get("/health", async () => {
     let redisStatus: "connected" | "disconnected" | "not_configured" =
@@ -110,59 +128,14 @@ export async function buildServer(
 
   app.get("/api/v1/meta", async () => ({
     brand: BRAND_CONFIG,
-    activeRegions: LAUNCH_ACTIVE_REGIONS,
+    activeRegions: await coordinator.getActiveRegions().catch(() => [...LAUNCH_ACTIVE_REGIONS]),
     themes: THEMES,
     maintenanceMode: state.maintenanceMode,
   }));
 
-  app.get("/ws", { websocket: true }, (socket) => {
-    const sendEvent = (event: WsServerEvent) => {
-      socket.send(JSON.stringify(event));
-    };
-
-    socket.on("message", (rawMessage: Buffer) => {
-      try {
-        const parsed = WsClientEventSchema.safeParse(
-          JSON.parse(rawMessage.toString("utf8"))
-        );
-
-        if (!parsed.success) {
-          sendEvent({
-            type: "error",
-            code: "INVALID_EVENT",
-            message: "Malformed WebSocket payload",
-          });
-          return;
-        }
-
-        if (parsed.data.type === "ping") {
-          sendEvent({
-            type: "pong",
-            ts: parsed.data.ts,
-            serverTs: Date.now(),
-          });
-          return;
-        }
-
-        if (parsed.data.type === "hydrate_request") {
-          sendEvent({
-            type: "hydrated",
-            maintenanceMode: state.maintenanceMode,
-            activeRegions: [...LAUNCH_ACTIVE_REGIONS],
-            queueState: "idle",
-          });
-        }
-      } catch {
-        sendEvent({
-          type: "error",
-          code: "INVALID_JSON",
-          message: "Could not parse WebSocket JSON message",
-        });
-      }
-    });
-  });
-
   app.addHook("onClose", async () => {
+    coordinator.shutdown();
+    wsGateway.gracefulDrain("Server shutting down");
     if (redis) {
       redis.disconnect();
     }
@@ -171,5 +144,5 @@ export async function buildServer(
     }
   });
 
-  return { app, state, redis, db, pgPool };
+  return { app, state, redis, db, pgPool, wsGateway, coordinator };
 }

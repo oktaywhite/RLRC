@@ -73,3 +73,16 @@ export async function clearRefreshTokenKeyring(): Promise<void> {
   }
   await invokeTauri<void>("clear_refresh_token");
 }
+
+/**
+ * Triggers native Windows taskbar flash / user attention when a match is found
+ * (100% EAC-safe standard OS window API, zero game memory access).
+ */
+export async function requestMatchAttention(critical = true): Promise<void> {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  await invokeTauri<void>("request_match_attention", { critical }).catch(
+    () => undefined
+  );
+}

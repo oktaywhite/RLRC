@@ -11,9 +11,12 @@ if (existsSync(rootEnvPath) && typeof process.loadEnvFile === "function") {
 
 async function main() {
   const config = loadConfig();
-  const { app, state, redis } = await buildServer(config, {
-    enableLogger: true,
-  });
+  const { app, state, redis, wsGateway, coordinator } = await buildServer(
+    config,
+    {
+      enableLogger: true,
+    }
+  );
 
   if (redis) {
     try {
@@ -29,6 +32,10 @@ async function main() {
     shuttingDown = true;
     state.maintenanceMode = true;
     app.log.info({ signal }, "Graceful shutdown initiated; draining connections");
+    wsGateway.gracefulDrain(
+      "Scheduled server restart in progress. Reconnecting automatically..."
+    );
+    coordinator.shutdown();
     await app.close();
     process.exit(0);
   };

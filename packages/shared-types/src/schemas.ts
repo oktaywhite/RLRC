@@ -77,42 +77,6 @@ export const HealthResponseSchema = z.object({
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 
-export const WsClientEventSchema = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("ping"),
-    ts: z.number().int(),
-  }),
-  z.object({
-    type: z.literal("hydrate_request"),
-  }),
-]);
-export type WsClientEvent = z.infer<typeof WsClientEventSchema>;
-
-export const WsServerEventSchema = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("pong"),
-    ts: z.number().int(),
-    serverTs: z.number().int(),
-  }),
-  z.object({
-    type: z.literal("hydrated"),
-    maintenanceMode: z.boolean(),
-    activeRegions: z.array(RegionCodeSchema),
-    queueState: z.enum(["idle", "queued", "ready_check", "in_lobby"]),
-  }),
-  z.object({
-    type: z.literal("maintenance_notice"),
-    enabled: z.boolean(),
-    message: z.string(),
-  }),
-  z.object({
-    type: z.literal("error"),
-    code: z.string(),
-    message: z.string(),
-  }),
-]);
-export type WsServerEvent = z.infer<typeof WsServerEventSchema>;
-
 export const ReplayVerifyJobSchema = z.object({
   jobId: z.string().uuid(),
   matchId: z.string().uuid(),

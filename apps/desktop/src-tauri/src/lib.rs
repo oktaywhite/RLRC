@@ -5,6 +5,7 @@ pub mod replay_paths;
 use hwid::{collect_device_hwid_hashes, HwidSnapshot};
 use keystore::{clear_refresh_token_os, load_refresh_token_os, save_refresh_token_os};
 use serde::Serialize;
+use tauri::UserAttentionType;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -45,6 +46,18 @@ fn clear_refresh_token() -> Result<(), String> {
     clear_refresh_token_os().map_err(|err| err.to_string())
 }
 
+#[tauri::command]
+fn request_match_attention(window: tauri::WebviewWindow, critical: bool) -> Result<(), String> {
+    let kind = if critical {
+        UserAttentionType::Critical
+    } else {
+        UserAttentionType::Informational
+    };
+    window
+        .request_user_attention(Some(kind))
+        .map_err(|err| err.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -53,7 +66,8 @@ pub fn run() {
             get_device_hwid_hashes,
             save_refresh_token,
             load_refresh_token,
-            clear_refresh_token
+            clear_refresh_token,
+            request_match_attention
         ])
         .run(tauri::generate_context!())
         .expect("error while running RLRC desktop application");

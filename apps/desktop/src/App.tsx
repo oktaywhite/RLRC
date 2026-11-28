@@ -1,14 +1,24 @@
 import {
   BRAND_CONFIG,
   DEFAULT_THEME_ID,
+  LAUNCH_ACTIVE_REGIONS,
   THEMES,
   type AuthSessionResponse,
   type AuthUserDto,
+  type FriendListResponse,
   type GameMode,
   type HwidFingerprintPayload,
+  type LobbyChatChannel,
+  type MatchLobbyDto,
+  type PartyDto,
+  type PartyInviteDto,
+  type QueueCountsDto,
+  type QueueTicketDto,
+  type ReadyCheckStateDto,
   type RegionCode,
   type SecurityStatusResponse,
   type ThemeId,
+  type WsServerEvent,
 } from "@rlrc/shared-types";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@rlrc/i18n";
 import {
@@ -25,28 +35,50 @@ import {
   Sun,
   Swords,
   UserCheck,
+  Volume2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccountPanel } from "./components/AccountPanel";
 import { BrandMark } from "./components/BrandMark";
 import { LobbyStage } from "./components/LobbyStage";
+import { MatchLobbyPanel } from "./components/MatchLobbyPanel";
+import { ReadyCheckOverlay } from "./components/ReadyCheckOverlay";
 import { SkeletonPanel } from "./components/SkeletonPanel";
 import { SocialDock } from "./components/SocialDock";
 import {
   ApiError,
+  createOrGetParty,
+  fetchFriends,
   fetchHealth,
+  fetchQueueCounts,
   fetchSecurityStatus,
+  inviteUserToParty,
+  joinPartyByCode,
+  joinQueue,
+  kickPartyMember,
+  leaveParty,
+  leaveQueue,
+  markMatchStarted,
+  measureRegionPing,
   refreshSession,
+  removeFriend,
+  respondFriendRequest,
+  respondReadyCheck,
+  sendFriendRequest,
+  sendLobbyChat,
   sendSecurityHeartbeat,
 } from "./lib/api";
+import { playReadyCheckAlarm, triggerDesktopNotification } from "./lib/sound";
 import {
   clearRefreshTokenKeyring,
   getDeviceHwidHashes,
   isTauriRuntime,
   loadRefreshTokenKeyring,
+  requestMatchAttention,
   saveRefreshTokenKeyring,
 } from "./lib/tauriBridge";
+import { ReconnectingWsClient, type WsConnectionState } from "./lib/wsClient";
 
 type NavSection =
   | "play"
@@ -63,7 +95,11 @@ export function App() {
   const [selectedRegion, setSelectedRegion] = useState<RegionCode>("EU");
   const [selectedMode, setSelectedMode] = useState<GameMode>("2v2");
   const [streamerMode, setStreamerMode] = useState(false);
+  const [alarmVolume, setAlarmVolume] = useState(0.75);
+
   const [apiConnected, setApiConnected] = useState<boolean>(false);
+  const [wsState, setWsState] = useState<WsConnectionState>("disconnected");
+  const [maintenanceMode, setMaintenanceMode] = useState<boolean>(false);
   const [session, setSession] = useState<AuthSessionResponse | null>(null);
   const [deviceHwid, setDeviceHwid] = useState<HwidFingerprintPayload | null>(
     null
@@ -72,6 +108,28 @@ export function App() {
   const [securityStatus, setSecurityStatus] =
     useState<SecurityStatusResponse | null>(null);
   const [securityAlert, setSecurityAlert] = useState<string | null>(null);
+
+  // Phase 1.4 Live Real-Time State
+  const [regionPings, setRegionPings] = useState<
+    Partial<Record<RegionCode, number | null>>
+  >({});
+  const [queueCounts, setQueueCounts] = useState<QueueCountsDto[]>([]);
+  const [party, setParty] = useState<PartyDto | null>(null);
+  const [queueTicket, setQueueTicket] = useState<QueueTicketDto | null>(null);
+  const [readyCheck, setReadyCheck] = useState<ReadyCheckStateDto | null>(null);
+  const [activeMatch, setActiveMatch] = useState<MatchLobbyDto | null>(null);
+  const [friendData, setFriendData] = useState<FriendListResponse | null>(null);
+  const [incomingInvite, setIncomingInvite] = useState<PartyInviteDto | null>(
+    null
+  );
+  const [queueBusy, setQueueBusy] = useState(false);
+  const [readyCheckBusy, setReadyCheckBusy] = useState(false);
+  const [queueError, setQueueError] = useState<string | null>(null);
+  const [socialError, setSocialError] = useState<string | null>(null);
+
+  const alarmVolumeRef = useRef(alarmVolume);
+  alarmVolumeRef.current = alarmVolume;
+  const wsClientRef = useRef<ReconnectingWsClient | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -89,7 +147,7 @@ export function App() {
           setDeviceHwid(hwid);
         }
       } catch {
-        // Non-fatal if OS probe fails; remains null without fake data
+        // Non-fatal; remains null without fake data
       }
 
       try {
@@ -111,16 +169,31 @@ export function App() {
     };
   }, []);
 
-  // Whenever session changes, sync OS Keyring & verify HWID/sanctions against live API
+  const refreshFriendsList = useCallback(async (accessToken: string) => {
+    try {
+      const data = await fetchFriends(accessToken);
+      setFriendData(data);
+    } catch {
+      // Non-fatal
+    }
+  }, []);
+
+  // Whenever session changes, sync OS Keyring, verify HWID/sanctions & load friends
   useEffect(() => {
     let active = true;
     if (!session) {
       setSecurityStatus(null);
       setKeyringBacked(false);
+      setFriendData(null);
+      setParty(null);
+      setQueueTicket(null);
+      setReadyCheck(null);
+      setActiveMatch(null);
+      setIncomingInvite(null);
       return;
     }
 
-    const syncSecurity = async () => {
+    const syncSecurityAndSocial = async () => {
       if (isTauriRuntime()) {
         try {
           const saved = await saveRefreshTokenKeyring(session.refreshToken);
@@ -152,28 +225,49 @@ export function App() {
           ) {
             await clearRefreshTokenKeyring().catch(() => undefined);
             setSession(null);
+            return;
           }
         }
       }
+
+      if (active) {
+        await refreshFriendsList(session.accessToken);
+      }
     };
 
-    void syncSecurity();
+    void syncSecurityAndSocial();
     return () => {
       active = false;
     };
-  }, [session, deviceHwid]);
+  }, [session, deviceHwid, refreshFriendsList]);
 
+  // Health + Live Regional RTT Ping Probe + Queue Counts Polling Fallback
   useEffect(() => {
     let active = true;
     const probe = async () => {
       try {
         const health = await fetchHealth();
-        if (active) {
-          setApiConnected(health.status === "ok");
+        if (!active) return;
+        setApiConnected(health.status === "ok" || health.status === "maintenance");
+        setMaintenanceMode(health.maintenanceMode);
+
+        const [euPing, naePing, countsResp] = await Promise.all([
+          measureRegionPing(LAUNCH_ACTIVE_REGIONS[0] ?? "EU"),
+          measureRegionPing(LAUNCH_ACTIVE_REGIONS[1] ?? "NA-E"),
+          fetchQueueCounts().catch(() => null),
+        ]);
+        if (!active) return;
+        setRegionPings({
+          EU: euPing,
+          "NA-E": naePing,
+        });
+        if (countsResp) {
+          setQueueCounts(countsResp.counts);
         }
       } catch {
         if (active) {
           setApiConnected(false);
+          setRegionPings({});
         }
       }
     };
@@ -184,6 +278,134 @@ export function App() {
       window.clearInterval(timer);
     };
   }, []);
+
+  // Auto-Reconnecting Authenticated WebSocket with Full State Hydration
+  useEffect(() => {
+    const accessToken = session?.accessToken ?? null;
+
+    const handleWsEvent = (event: WsServerEvent) => {
+      switch (event.type) {
+        case "hydrated": {
+          setMaintenanceMode(event.maintenanceMode);
+          if (event.party !== undefined) setParty(event.party);
+          if (event.queueTicket !== undefined) setQueueTicket(event.queueTicket);
+          if (event.readyCheck !== undefined) setReadyCheck(event.readyCheck);
+          if (event.activeMatch !== undefined) setActiveMatch(event.activeMatch);
+          if (event.queueCounts) setQueueCounts(event.queueCounts);
+          break;
+        }
+        case "queue_counts": {
+          setQueueCounts(event.counts);
+          break;
+        }
+        case "party_updated": {
+          setParty(event.party);
+          if (event.party) {
+            setSelectedRegion(event.party.region);
+            setSelectedMode(event.party.mode);
+          }
+          break;
+        }
+        case "party_invite_received": {
+          setIncomingInvite(event.invite);
+          void requestMatchAttention(false);
+          break;
+        }
+        case "queue_updated": {
+          setQueueTicket(event.ticket);
+          break;
+        }
+        case "ready_check_started": {
+          setReadyCheck(event.readyCheck);
+          setQueueTicket(null);
+          setQueueError(null);
+          playReadyCheckAlarm(alarmVolumeRef.current);
+          void requestMatchAttention(true);
+          triggerDesktopNotification(
+            `${BRAND_CONFIG.shortName} — Match Found`,
+            `${event.readyCheck.mode.toUpperCase()} Ranked (${event.readyCheck.region}) — Accept within 30s`
+          );
+          break;
+        }
+        case "ready_check_updated": {
+          setReadyCheck(event.readyCheck);
+          break;
+        }
+        case "ready_check_cancelled": {
+          setReadyCheck(null);
+          if (!event.requeued) {
+            setQueueError(
+              "Ready-check cancelled. Refreshing account sanction status."
+            );
+            if (accessToken) {
+              void fetchSecurityStatus(accessToken)
+                .then((status) => setSecurityStatus(status))
+                .catch(() => undefined);
+            }
+          }
+          break;
+        }
+        case "match_lobby_created": {
+          setReadyCheck(null);
+          setQueueTicket(null);
+          setActiveMatch(event.match);
+          setActiveNav("lobby");
+          void requestMatchAttention(true);
+          break;
+        }
+        case "match_lobby_updated": {
+          setActiveMatch(
+            event.match.status === "CANCELLED" ? null : event.match
+          );
+          break;
+        }
+        case "lobby_chat_message": {
+          setActiveMatch((prev) => {
+            if (!prev || prev.matchId !== event.message.matchId) return prev;
+            if (prev.messages.some((m) => m.id === event.message.id)) {
+              return prev;
+            }
+            return { ...prev, messages: [...prev.messages, event.message] };
+          });
+          break;
+        }
+        case "presence_updated": {
+          setFriendData((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              friends: prev.friends.map((f) =>
+                f.userId === event.userId
+                  ? { ...f, presence: event.presence }
+                  : f
+              ),
+            };
+          });
+          break;
+        }
+        case "maintenance_notice": {
+          setMaintenanceMode(event.enabled);
+          break;
+        }
+        case "pong":
+        case "error":
+          break;
+      }
+    };
+
+    const client = new ReconnectingWsClient(
+      accessToken,
+      handleWsEvent,
+      setWsState
+    );
+    wsClientRef.current = client;
+    client.start();
+
+    return () => {
+      client.stop();
+      wsClientRef.current = null;
+    };
+  }, [session?.accessToken]);
 
   const handleLocaleChange = (nextLocale: SupportedLocale) => {
     void i18n.changeLanguage(nextLocale);
@@ -210,6 +432,187 @@ export function App() {
     );
   };
 
+  // Phase 1.4 Action Handlers
+  const handleCreateParty = async () => {
+    if (!session) return;
+    setQueueError(null);
+    try {
+      const res = await createOrGetParty(
+        session.accessToken,
+        selectedRegion,
+        selectedMode
+      );
+      setParty(res.party);
+    } catch (err) {
+      if (err instanceof ApiError) setQueueError(err.message);
+    }
+  };
+
+  const handleJoinPartyCode = async (code: string) => {
+    if (!session) return;
+    setQueueError(null);
+    try {
+      const res = await joinPartyByCode(session.accessToken, code);
+      setParty(res.party);
+      setIncomingInvite(null);
+    } catch (err) {
+      if (err instanceof ApiError) setQueueError(err.message);
+    }
+  };
+
+  const handleLeaveParty = async () => {
+    if (!session) return;
+    setQueueError(null);
+    try {
+      await leaveParty(session.accessToken);
+      setParty(null);
+    } catch (err) {
+      if (err instanceof ApiError) setQueueError(err.message);
+    }
+  };
+
+  const handleKickMember = async (targetUserId: string) => {
+    if (!session) return;
+    setQueueError(null);
+    try {
+      const res = await kickPartyMember(session.accessToken, targetUserId);
+      setParty(res.party);
+    } catch (err) {
+      if (err instanceof ApiError) setQueueError(err.message);
+    }
+  };
+
+  const handleJoinQueue = async () => {
+    if (!session || queueBusy) return;
+    setQueueBusy(true);
+    setQueueError(null);
+    try {
+      const res = await joinQueue(
+        session.accessToken,
+        selectedRegion,
+        selectedMode
+      );
+      setQueueTicket(res.ticket);
+    } catch (err) {
+      if (err instanceof ApiError) setQueueError(err.message);
+    } finally {
+      setQueueBusy(false);
+    }
+  };
+
+  const handleLeaveQueue = async () => {
+    if (!session || queueBusy) return;
+    setQueueBusy(true);
+    try {
+      await leaveQueue(session.accessToken);
+      setQueueTicket(null);
+    } catch (err) {
+      if (err instanceof ApiError) setQueueError(err.message);
+    } finally {
+      setQueueBusy(false);
+    }
+  };
+
+  const handleRespondReadyCheck = async (accept: boolean) => {
+    if (!session || !readyCheck || readyCheckBusy) return;
+    setReadyCheckBusy(true);
+    try {
+      const res = await respondReadyCheck(
+        session.accessToken,
+        readyCheck.readyCheckId,
+        accept
+      );
+      if (res.status === "waiting") {
+        setReadyCheck(res.readyCheck);
+      } else if (res.status === "matched") {
+        setReadyCheck(null);
+        setActiveMatch(res.match);
+        setActiveNav("lobby");
+      } else {
+        setReadyCheck(null);
+      }
+    } catch (err) {
+      if (err instanceof ApiError) setQueueError(err.message);
+    } finally {
+      setReadyCheckBusy(false);
+    }
+  };
+
+  const handleAddFriend = async (username: string) => {
+    if (!session) return;
+    setSocialError(null);
+    try {
+      await sendFriendRequest(session.accessToken, username);
+      await refreshFriendsList(session.accessToken);
+    } catch (err) {
+      if (err instanceof ApiError) setSocialError(err.message);
+    }
+  };
+
+  const handleRespondFriend = async (friendshipId: string, accept: boolean) => {
+    if (!session) return;
+    setSocialError(null);
+    try {
+      await respondFriendRequest(session.accessToken, friendshipId, accept);
+      await refreshFriendsList(session.accessToken);
+    } catch (err) {
+      if (err instanceof ApiError) setSocialError(err.message);
+    }
+  };
+
+  const handleRemoveFriend = async (friendshipId: string) => {
+    if (!session) return;
+    setSocialError(null);
+    try {
+      await removeFriend(session.accessToken, friendshipId);
+      await refreshFriendsList(session.accessToken);
+    } catch (err) {
+      if (err instanceof ApiError) setSocialError(err.message);
+    }
+  };
+
+  const handleInviteFriendToParty = async (userId: string) => {
+    if (!session) return;
+    setSocialError(null);
+    try {
+      await inviteUserToParty(session.accessToken, userId);
+    } catch (err) {
+      if (err instanceof ApiError) setSocialError(err.message);
+    }
+  };
+
+  const handleStartMatch = async (matchId: string) => {
+    if (!session) return;
+    try {
+      const res = await markMatchStarted(session.accessToken, matchId);
+      setActiveMatch(res.match);
+    } catch (err) {
+      if (err instanceof ApiError) setQueueError(err.message);
+    }
+  };
+
+  const handleSendLobbyChat = async (
+    matchId: string,
+    channel: LobbyChatChannel,
+    body: string
+  ) => {
+    if (!session) return;
+    const sentOverWs = wsClientRef.current?.send({
+      type: "lobby_chat_send",
+      matchId,
+      channel,
+      body,
+    });
+    if (!sentOverWs) {
+      const res = await sendLobbyChat(session.accessToken, matchId, channel, body);
+      setActiveMatch((prev) => {
+        if (!prev || prev.matchId !== matchId) return prev;
+        if (prev.messages.some((m) => m.id === res.message.id)) return prev;
+        return { ...prev, messages: [...prev.messages, res.message] };
+      });
+    }
+  };
+
   const topTabs: ReadonlyArray<{
     id: NavSection;
     label: string;
@@ -232,12 +635,23 @@ export function App() {
     { id: "account", label: t("auth.accountNav"), icon: UserCheck },
   ];
 
+  const liveConnected = apiConnected && wsState === "connected";
+
   return (
     <div
       className="h-screen w-screen flex flex-col overflow-hidden"
       style={{ backgroundColor: "var(--bg)", color: "var(--text-primary)" }}
     >
-      {/* 1. Bold 64px Game Client Top Bar (Zero web <select> clutter) */}
+      {/* Ready-Check Overlay (Zero Ads) */}
+      {readyCheck && (
+        <ReadyCheckOverlay
+          readyCheck={readyCheck}
+          busy={readyCheckBusy}
+          onRespond={(accept) => void handleRespondReadyCheck(accept)}
+        />
+      )}
+
+      {/* 1. Bold 64px Game Client Top Bar */}
       <header
         className="h-[64px] shrink-0 flex items-center justify-between gap-4 px-4 border-b"
         style={{
@@ -248,7 +662,6 @@ export function App() {
         <div className="flex items-center gap-5 h-full">
           <BrandMark />
 
-          {/* Iconic Prominent PLAY Button (LoL / Valorant / FACEIT client feel) */}
           <button
             type="button"
             onClick={() => setActiveNav("play")}
@@ -269,7 +682,6 @@ export function App() {
             <span>{t("nav.play")}</span>
           </button>
 
-          {/* Full-Height Uppercase Game Tabs with Bottom Active Indicator */}
           <nav
             aria-label="Primary game navigation"
             className="hidden sm:flex items-center gap-1 h-full"
@@ -282,7 +694,7 @@ export function App() {
                   type="button"
                   onClick={() => setActiveNav(id)}
                   aria-current={active ? "page" : undefined}
-                  className="h-full px-4 inline-flex items-center text-xs font-bold tracking-[0.1em] uppercase transition-colors cursor-pointer relative"
+                  className="h-full px-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.1em] uppercase transition-colors cursor-pointer relative"
                   style={{
                     color: active
                       ? "var(--text-primary)"
@@ -292,16 +704,22 @@ export function App() {
                       : "2px solid transparent",
                   }}
                 >
-                  {label}
+                  <span>{label}</span>
+                  {id === "lobby" && activeMatch && (
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: "var(--tone-blue)" }}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               );
             })}
           </nav>
         </div>
 
-        {/* Right Compact Native Utility Icons (Zero dropdown clutter) */}
+        {/* Right Compact Native Utility Icons */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Live API Status Pill */}
           <div
             className="hidden md:flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-mono-num"
             style={{
@@ -313,18 +731,25 @@ export function App() {
             <span
               className="h-2 w-2 rounded-full"
               style={{
-                backgroundColor: apiConnected
-                  ? "var(--success)"
-                  : "var(--warning)",
+                backgroundColor: maintenanceMode
+                  ? "var(--warning)"
+                  : liveConnected
+                    ? "var(--success)"
+                    : "var(--warning)",
               }}
               aria-hidden="true"
             />
             <span>
-              {apiConnected ? t("status.connected") : t("status.disconnected")}
+              {maintenanceMode
+                ? t("status.maintenance")
+                : liveConnected
+                  ? t("status.connected")
+                  : wsState === "connecting"
+                    ? t("status.connecting")
+                    : t("status.disconnected")}
             </span>
           </div>
 
-          {/* Streamer Mode Icon Button */}
           <button
             type="button"
             onClick={() => setStreamerMode((v) => !v)}
@@ -343,7 +768,6 @@ export function App() {
             <EyeOff className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          {/* Quick Obsidian Matte / Warm Alabaster Light Toggle */}
           <button
             type="button"
             onClick={toggleQuickLightDark}
@@ -363,7 +787,6 @@ export function App() {
             )}
           </button>
 
-          {/* Settings Gear */}
           <button
             type="button"
             onClick={() => setActiveNav("settings")}
@@ -392,7 +815,6 @@ export function App() {
 
       {/* 2. Main 3-Column Viewport-Locked Client Body */}
       <div className="flex-1 min-h-0 flex overflow-hidden">
-        {/* Left Compact Icon Rail (60px — FACEIT style) */}
         <aside
           className="w-[60px] shrink-0 border-r py-4 flex flex-col items-center justify-between"
           style={{
@@ -411,7 +833,7 @@ export function App() {
                   title={label}
                   aria-label={label}
                   aria-current={active ? "page" : undefined}
-                  className="h-10 w-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer border"
+                  className="h-10 w-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer border relative"
                   style={{
                     backgroundColor: active
                       ? "var(--surface-elevated)"
@@ -423,6 +845,13 @@ export function App() {
                   }}
                 >
                   <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  {id === "lobby" && activeMatch && (
+                    <span
+                      className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full"
+                      style={{ backgroundColor: "var(--tone-blue)" }}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -450,7 +879,22 @@ export function App() {
               deviceHwid={deviceHwid}
               securityStatus={securityStatus}
               securityAlert={securityAlert}
+              regionPings={regionPings}
+              queueCounts={queueCounts}
+              party={party}
+              queueTicket={queueTicket}
+              queueBusy={queueBusy}
+              queueError={queueError}
+              maintenanceMode={maintenanceMode}
+              hasActiveMatch={Boolean(activeMatch)}
               onOpenAccount={() => setActiveNav("account")}
+              onOpenMatchLobby={() => setActiveNav("lobby")}
+              onCreateParty={handleCreateParty}
+              onJoinPartyCode={handleJoinPartyCode}
+              onLeaveParty={handleLeaveParty}
+              onKickMember={handleKickMember}
+              onJoinQueue={handleJoinQueue}
+              onLeaveQueue={handleLeaveQueue}
             />
           )}
 
@@ -469,14 +913,14 @@ export function App() {
               )}
 
               {activeNav === "lobby" && (
-                <div className="max-w-4xl">
-                  <SkeletonPanel
-                    title={t("nav.lobby")}
-                    description={t("status.unwiredDescription")}
-                    badge={t("status.unwiredBadge")}
-                    rows={4}
-                  />
-                </div>
+                <MatchLobbyPanel
+                  match={activeMatch}
+                  localUserId={session?.user.id ?? null}
+                  streamerMode={streamerMode}
+                  onStartMatch={handleStartMatch}
+                  onSendChat={handleSendLobbyChat}
+                  onGoPlay={() => setActiveNav("play")}
+                />
               )}
 
               {activeNav === "replays" && (
@@ -507,9 +951,12 @@ export function App() {
                     {t("nav.settings")}
                   </h1>
 
-                  {/* Theme Palette Grid (All 5 Dark + 1 Warm Alabaster Light) */}
+                  {/* Theme Palette Grid */}
                   <div className="space-y-2.5">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
+                    <div
+                      className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
                       <Palette className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{t("themes.label")}</span>
                     </div>
@@ -534,7 +981,10 @@ export function App() {
                             }}
                           >
                             <span>{t(item.labelKey)}</span>
-                            <span className="flex items-center gap-1" aria-hidden="true">
+                            <span
+                              className="flex items-center gap-1"
+                              aria-hidden="true"
+                            >
                               <span
                                 className="h-3.5 w-3.5 rounded-full border"
                                 style={{
@@ -557,8 +1007,14 @@ export function App() {
                   </div>
 
                   {/* Language Selector */}
-                  <div className="space-y-2.5 pt-2 border-t" style={{ borderColor: "var(--border)" }}>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
+                  <div
+                    className="space-y-2.5 pt-2 border-t"
+                    style={{ borderColor: "var(--border)" }}
+                  >
+                    <div
+                      className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
                       <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{t("locale.label")}</span>
                     </div>
@@ -591,8 +1047,11 @@ export function App() {
                     </div>
                   </div>
 
-                  {/* Streamer Mode & Voice Info */}
-                  <div className="space-y-3 pt-2 border-t" style={{ borderColor: "var(--border)" }}>
+                  {/* Streamer Mode, Alarm Volume & Voice Info */}
+                  <div
+                    className="space-y-3 pt-2 border-t"
+                    style={{ borderColor: "var(--border)" }}
+                  >
                     <div
                       className="flex items-center justify-between gap-4 rounded-lg border p-4"
                       style={{
@@ -631,6 +1090,44 @@ export function App() {
                     </div>
 
                     <div
+                      className="flex items-center justify-between gap-4 rounded-lg border p-4"
+                      style={{
+                        backgroundColor: "var(--bg-subtle)",
+                        borderColor: "var(--border)",
+                      }}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Volume2
+                          className="h-4 w-4 shrink-0"
+                          style={{ color: "var(--text-secondary)" }}
+                          aria-hidden="true"
+                        />
+                        <label
+                          htmlFor="alarm-volume-range"
+                          className="text-xs font-semibold"
+                        >
+                          {t("matchmaking.alarmVolumeLabel")}
+                        </label>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <input
+                          id="alarm-volume-range"
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={Math.round(alarmVolume * 100)}
+                          onChange={(e) =>
+                            setAlarmVolume(Number(e.target.value) / 100)
+                          }
+                          className="w-28"
+                        />
+                        <span className="text-xs font-mono-num w-9 text-right">
+                          {Math.round(alarmVolume * 100)}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
                       className="flex items-start gap-2.5 rounded-lg border p-4"
                       style={{
                         backgroundColor: "var(--bg-subtle)",
@@ -656,7 +1153,6 @@ export function App() {
                     </div>
                   </div>
 
-                  {/* Clean Legal Disclaimer Footer */}
                   <p
                     className="text-[11px] leading-relaxed pt-2 border-t"
                     style={{
@@ -675,8 +1171,17 @@ export function App() {
         {/* Right Persistent 300px Social & Voice Dock */}
         <SocialDock
           session={session}
-          apiConnected={apiConnected}
+          apiConnected={liveConnected}
+          friendData={friendData}
+          incomingInvite={incomingInvite}
+          socialError={socialError}
           onOpenAccount={() => setActiveNav("account")}
+          onAddFriend={handleAddFriend}
+          onRespondFriend={handleRespondFriend}
+          onRemoveFriend={handleRemoveFriend}
+          onInviteFriendToParty={handleInviteFriendToParty}
+          onAcceptPartyInvite={handleJoinPartyCode}
+          onDismissPartyInvite={() => setIncomingInvite(null)}
         />
       </div>
     </div>
