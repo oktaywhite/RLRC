@@ -13,6 +13,7 @@
 - **Kullanıcı Tercihi (Kalıcı Kural — `AGENTS.md` §2.4):** Manuel test edilmesi gereken adımlarda veya `apps/desktop` / `apps/web` görsel olarak incelenebilir yeni bir kilometre taşına ulaştığında kullanıcıya **mutlaka haber ver ve adım adım açma/test tarifini paylaş**.
 - **Temel Dosyalar:**
   - `README.md` — Proje özeti, mimari, kurulum ve mevcut durum dokümantasyonu
+  - `PROJECT_STATUS_DETAILED.md` — Kod tabanıyla doğrulanmış, A'dan Z'ye yapılanlar ve yapılacaklar kontrol listesi
   - `PROMO_VIDEO_PROMPT.md` — Gemini / Veo için IP-güvenli reklam videosu üretim prompt paketi
   - `IMPLEMENTATION_PLAN.md` — v2 Tam Kapsam teknik, ürün, güvenlik, hukuk, reklam ve 4 fazlı yol haritası
   - `ROADMAP_FLOW.svg` — 4 fazlı, 20 adımlı 4K vektör akış diyagramı
