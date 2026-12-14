@@ -12,6 +12,8 @@
 - **Depo / Git Durumu:** `main` dalında `origin` → `https://github.com/oktaywhite/RLRC.git` bağlı; doğrulanmış kilometre taşlarında **otomatik `git push origin main` aktif** (`AGENTS.md` §3).
 - **Kullanıcı Tercihi (Kalıcı Kural — `AGENTS.md` §2.4):** Manuel test edilmesi gereken adımlarda veya `apps/desktop` / `apps/web` görsel olarak incelenebilir yeni bir kilometre taşına ulaştığında kullanıcıya **mutlaka haber ver ve adım adım açma/test tarifini paylaş**.
 - **Temel Dosyalar:**
+  - `README.md` — Proje özeti, mimari, kurulum ve mevcut durum dokümantasyonu
+  - `PROMO_VIDEO_PROMPT.md` — Gemini / Veo için IP-güvenli reklam videosu üretim prompt paketi
   - `IMPLEMENTATION_PLAN.md` — v2 Tam Kapsam teknik, ürün, güvenlik, hukuk, reklam ve 4 fazlı yol haritası
   - `ROADMAP_FLOW.svg` — 4 fazlı, 20 adımlı 4K vektör akış diyagramı
   - `GEMINI.md` — Proje anayasası (WCAG AA >= 4.5:1, Sıfır Sahte Veri, EAC/Epic/KVKK kuralları)
@@ -120,3 +122,8 @@
   - `apps/api/src/admin/routes.ts` & `apps/web/src/app/admin/page.tsx`: `PATCH /api/v1/admin/users/:id` (kullanıcı adı, e-posta, rol, trust tier, 2v2/3v3 Elo, opsiyonel şifre sıfırlama + `audit_logs`) ve `DELETE /api/v1/admin/users/:id` (kendi hesabını ve denetim kaydı olan aktörleri koruyarak cascade silme + `audit_logs`) + `/admin` üzerinde düzenleme modalı ve iki aşamalı silme onayı eklendi.
   - `apps/desktop/src/lib/api.ts`, `apps/web/src/lib/adminApi.ts` & `apps/desktop/src/components/SocialDock.tsx`: Boş gövdeli `DELETE` isteklerinde Fastify `FST_ERR_CTP_EMPTY_JSON_BODY` (400) hatasına yol açan `Content-Type: application/json` başlığı yalnızca `body` mevcutken gönderilecek şekilde düzeltildi; `SocialDock` arkadaş silme aksiyonu belirgin, yüksek kontrastlı ve iki aşamalı onaylı hale getirildi.
   - **Doğrulama:** `pnpm build` (7/7), `pnpm typecheck` (7/7), `pnpm lint` (7/7), `pnpm test` (**38/38 TS testi**) **YEŞİL** → `origin/main` pushlandı.
+- **2026-12-14 (Oturum 5 — Repo Klonlama, Kapsamlı Analiz, `README.md` & Gemini Reklam Videosu Promptu):**
+  - Git kuruldu, `https://github.com/oktaywhite/RLRC.git` klonlandı, commit kimliği ve GitHub push yetkisi doğrulandı.
+  - Tüm monorepo (`apps/*`, `packages/*`, `services/replay-worker`, `infra/`, `.github/workflows/ci.yml`) analiz edilerek `GEMINI.md` kurallarına uygun (sıfır sahte veri, IP/telif güvenli) kapsamlı `README.md` oluşturuldu.
+  - Gemini / Veo reklam videosu üretimi için Obsidian Matte Glass tasarım diline ve `GEMINI.md` telif kurallarına %100 uyumlu `PROMO_VIDEO_PROMPT.md` (EN/TR tek parça master prompt, 6×8sn sahne promptu, TR/EN seslendirme ve ses tasarımı) eklendi.
+  - **Doğrulama:** Yalnızca dokümantasyon dosyaları (`README.md`, `PROMO_VIDEO_PROMPT.md`, `HANDOFF.md`) eklendi/güncellendi; kod değişikliği yok → `origin/main` pushlandı.
