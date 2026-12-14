@@ -1,139 +1,92 @@
-# RLRC — Gemini Reklam Videosu Üretim Prompt Paketi
+# RLRC — Gemini Reklam Videosu Prompt Paketi (8 Saniyelik Klip Formatı)
 
-Bu dosya, **RLRC** rekabetçi masaüstü platformunun tanıtım/lansman videosunu **Gemini (Veo video üretimi veya Gemini video senaryo/prodüksiyon akışı)** ile oluşturmak için doğrudan kopyala-yapıştır yapılabilecek şekilde hazırlanmıştır.
+Bu dosya, **Gemini (Veo)** ile **RLRC** tanıtım videosu üretmek için hazırlanmıştır. Tüm metinler teknik jargondan arındırılmış, doğrudan oyuncuya hitap eden sade ve akıcı bir reklam dilindedir.
 
-> **Telif & Marka Güvenliği (`GEMINI.md` Uyumu):** Tüm promptlar kasıtlı olarak **%100 IP-güvenli** tasarlanmıştır. Hiçbir sahnede Epic Games / Psyonix resmi logoları, tescilli oyun arabaları, resmi arena tasarımları veya tescilli marka terimleri yer almaz. Görsel dil, doğrudan RLRC'nin kendi **"Obsidian Matte Glass / Precision Pro"** arayüz kimliğine (`#111113` mat karbon yüzey, `1px` hairline cam çerçeveler, `#ECECEC` monokrom aksiyonlar, `#7C98B3` çelik mavi, `#C89D66` mat amber, `#6B9E78` doğrulama yeşili) dayanır.
-
----
-
-## Nasıl Kullanılır?
-
-1. **Tek Parça Hızlı Video (8–15 sn Teaser / Sosyal Medya):** Aşağıdaki **Bölüm 1 — Tek Parça Master Prompt (EN)** bloğunu doğrudan Gemini video aracına yapıştırın. *(Video üretim modelleri İngilizce sinematik yönetmenlik terimlerinde daha keskin ve tutarlı sonuç verir; Türkçe alternatif Bölüm 2'dedir.)*
-2. **48 Saniyelik Tam Lansman Filmi (Önerilen):** **Bölüm 3**'teki 6 adet 8 saniyelik sahne promptunu Gemini/Veo'da ayrı ayrı üretip kurgu programında (CapCut / Premiere / DaVinci) **Bölüm 4**'teki seslendirme ve ses tasarımıyla birleştirin.
+> **Marka & Telif Güvenliği (`GEMINI.md`):** Hiçbir sahnede tescilli oyun/yayıncı logosu, araba modeli, arena görseli veya üçüncü taraf sohbet uygulaması adı geçmez. Görsel dil tamamen RLRC'nin **Obsidian Matte Glass (`#111113`)** arayüz estetiğine dayanır.
 
 ---
 
-## Bölüm 1 — Tek Parça Master Prompt (İngilizce — Gemini / Veo İçin Önerilen)
+## Gemini 8–10 Saniye Sınırını Nasıl Aşarız?
 
+Gemini (Veo) tek seferde yaklaşık **8 saniyelik** klip üretir. Bunu en temiz şekilde yönetmenin 3 yolu var:
+
+1. **Tek Kliplik 8 Saniyelik Teaser (En Hızlı):** Aşağıdaki **Bölüm 1** promptunu direkt Gemini'ye yapıştırıp X / Shorts / Reels için tek parça 8 saniyelik reklam alabilirsiniz.
+2. **4 × 8 Saniye = 32 Saniyelik Tam Reklam (Önerilen):** **Bölüm 2**'deki 4 sahneyi Gemini'de ayrı ayrı üretin. Hepsinde aynı görsel stil kilidi (`Style Lock`) olduğu için renk ve ışık uyumlu çıkar. Sonra **CapCut / Premiere / DaVinci Resolve** içinde arka arkaya ekleyip tek bir müzik ve seslendirme koymanız 2 dakika sürer.
+3. **Kesintisiz Geçiş İpucu (Last-Frame Tekniği):** Sahne 1'i ürettikten sonra son karesinin ekran görüntüsünü alıp Gemini'ye (veya Google Flow'a) referans görsel olarak yükleyip Sahne 2 promptunu verirseniz sahneler birbirine akıcı şekilde bağlanır.
+
+---
+
+## Bölüm 1 — Tek Parça 8 Saniyelik Hızlı Reklam (Teaser)
+
+### İngilizce (Gemini Video İçin En İyi Sonuç)
 ```text
-Create a high-end, ultra-clean 16:9 esports software promotional video for "RLRC", a next-generation competitive PC matchmaking and verification desktop platform for Windows.
+Cinematic 8-second 16:9 esports software ad in 4K.
+0-2s: Chaotic, cluttered scrolling chat messages in dark blurred channels looking for teammates abruptly freeze and shatter cleanly away.
+2-5s: Smooth isometric reveal of a sleek, ultra-clean dark matte obsidian (#111113) Windows desktop esports client with hairline glass borders and crisp monochrome off-white (#ECECEC) UI. A player clicks "FIND MATCH", instantly triggering a sharp circular Ready-Check countdown ring.
+5-8s: Camera pulls back cleanly to a minimalist matte black end-card with bold geometric white wordmark "RLRC" and crisp subtitle: "NO MORE CHAT CHANNELS. JUST PLAY. — FREE ON PC."
+Style: Swiss industrial precision, calm studio rim lighting, zero neon clutter, zero copyrighted game cars or logos, ultra-sharp readable text.
+```
 
-VISUAL STYLE & ART DIRECTION ("Precision Pro — Obsidian Matte Glass"):
-- Aesthetic inspired by Linear, FACEIT Pro, and precision Swiss industrial design.
-- Color palette: Deep matte obsidian (#111113) and dark carbon (#18181C) surfaces, crisp 1px translucent hairline glass borders, monochrome off-white (#ECECEC) primary typography and buttons, subtle low-saturation accents in steel blue (#7C98B3), muted amber (#C89D66), and verification sage green (#6B9E78).
-- Typography: Clean geometric sans-serif (Space Grotesk / Inter) and sharp monospace numbers (JetBrains Mono) for Elo, ping, and countdowns.
-- Lighting: Architectural, directional studio rim lighting on dark matte glass panels, subtle depth-of-field parallax, smooth 60fps micro-animations. NO chaotic neon glow storms, NO rainbow gradients, NO childish cartoon effects, NO emojis.
-
-SEQUENCE & PACING (Fast, disciplined, high-trust esports cadence):
-1. Opening Hook: Pitch-black matte screen. A sharp geometric white monogram "RLRC" cuts in with a crisp metallic shutter sound and hairline light sweep. On-screen text: "FAIR COMPETITION. ZERO COMPROMISE."
-2. Desktop Client Showcase: Smooth 3D orthographic camera glide over a sleek dark-mode Windows desktop esports client (4-zone lobby layout: slim icon rail, vertical party cards for 2v2/3v3 Solo & Duo Queue, live regional ping "18 ms", and a right-side friends dock). A clean monochrome button "FIND MATCH" clicks, immediately triggering a razor-sharp circular Ready-Check countdown ring with a subtle pulse.
-3. EAC-Safe Deep Verification Visual: Transition through a translucent glass layer showing abstract 30Hz telemetry waveforms and binary hash blocks aligning perfectly into a clean sage-green badge: "30Hz REPLAY VERIFIED — ZERO MEMORY INJECTION".
-4. Anti-Smurf & Hardware Shield: Five sleek interlocking geometric hardware lock rings (representing 5-component TPM/HWID protection) snap together cleanly, deflecting a red-tinted glitch wave into a muted crimson "BLOCKED" indicator. On-screen text: "ANTI-SMURF. HWID PROTECTED."
-5. Competitive Progression & Closing CTA: A minimalist Elo rating scale smoothly climbs from Level 1 to Level 10 Challenger, transitioning to a clean hero end-card featuring the bold geometric "RLRC" wordmark, subtitle "COMPETITIVE PC MATCHMAKING — FREE TO COMPETE — WINDOWS 10/11", and tiny subtle legal footer text at the bottom edge.
-
-CAMERA & MOTION:
-- Smooth macro dolly-ins, crisp 15-degree isometric UI floating planes, tight whip-cuts synced to rhythmic deep sub-bass pulses. Ultra-sharp 4K clarity, zero text distortion.
-
-NEGATIVE CONSTRAINTS:
-- Do NOT include any copyrighted video game cars, soccer balls, stadiums, third-party game logos, or trademarked esports emblems.
-- Do NOT use oversaturated cyberpunk neon pink/cyan glows, lens flare spam, cluttered UI, or emojis.
+### Türkçe Alternatif
+```text
+4K 16:9, 8 saniyelik sinematik e-spor yazılım reklamı.
+0-2sn: Oyuncu arayan karmaşık ve dağınık sohbet kanalları ekranı aniden donar ve temiz bir geçişle dağılır.
+2-5sn: Mat siyah (#111113) cam kenarlıklı, ultra temiz monokrom (#ECECEC) Windows masaüstü e-spor istemcisi açılır. "FIND MATCH" butonuna tıklanır ve keskin bir Ready-Check geri sayım halkası belirir.
+5-8sn: Kamera geri çekilir; mat siyah ekranda net beyaz geometrik "RLRC" logosu ve sade alt yazı belirir: "SOHBET KANALLARINI BIRAK. SADECE OYNA."
+Stil: Minimalist, sade stüdyo ışığı, aşırı neon yok, telifli oyun arabası veya üçüncü taraf logo yok, net okunaklı tipografi.
 ```
 
 ---
 
-## Bölüm 2 — Tek Parça Master Prompt (Türkçe Alternatif)
+## Bölüm 2 — 32 Saniyelik Tam Reklam Filmi (4 × 8 Saniyelik Gemini Klipleri)
 
+Her klibi sırayla Gemini'de üretip kurguda birleştirin.
+
+### Klip 1 (00:00–00:08) — Problem: Sohbet Kanallarında Oyuncu Aramaya Son
 ```text
-Windows PC oyuncuları için geliştirilen yeni nesil rekabetçi eşleştirme ve doğrulama masaüstü platformu "RLRC" için üst düzey, sinematik ve ultra temiz 16:9 e-spor yazılım tanıtım videosu oluştur.
+Cinematic 8-second 4K 16:9 tech commercial scene. Style lock: matte obsidian dark carbon (#111113), 1px translucent glass borders, monochrome off-white (#ECECEC) typography, calm studio lighting, zero neon glow.
+Starts on a dim, messy, fast-scrolling blur of anonymous chat channels full of repetitive "LFG / need 1" text lines. Suddenly the noisy chat freezes, dims, and smoothly sweeps aside like frosted glass, revealing a calm, razor-sharp dark desktop lobby. Crisp white text fades in cleanly: "STOP HUNTING FOR MATCHES IN CHAT CHANNELS."
+```
 
-GÖRSEL DİL VE SANAT YÖNETİMİ ("Precision Pro — Obsidian Matte Glass"):
-- Linear, FACEIT Pro ve İsviçre endüstriyel tasarım hassasiyetinden ilham alan soğuk, ciddi ve profesyonel estetik.
-- Renk paleti: Mat obsidyen (#111113) ve koyu karbon (#18181C) yüzeyler, 1px inceliğinde şeffaf cam kenarlıklar, monokrom kırık beyaz (#ECECEC) tipografi ve aksiyon butonları; düşük doygunluklu çelik mavi (#7C98B3), mat amber (#C89D66) ve doğrulama yeşili (#6B9E78) vurgular.
-- Tipografi: Keskin geometrik başlıklar ve Elo, ping, geri sayım için monospace rakamlar.
-- Işık: Koyu mat cam paneller üzerinde mimari stüdyo kenar ışıkları, pürüzsüz 60fps mikro animasyonlar. Aşırı neon parlama, gökkuşağı gradient, çizgi film efekti veya emoji KESİNLİKLE YOK.
+### Klip 2 (00:08–00:16) — Çözüm: Tek Tıkla Eşleşme & Parti
+```text
+Cinematic 8-second 4K 16:9 UI motion showcase. Style lock: matte obsidian dark carbon (#111113), 1px translucent glass borders, monochrome off-white (#ECECEC) typography, subtle muted steel blue (#7C98B3) accents, calm studio lighting, zero neon glow.
+Smooth isometric glide across a minimalist Windows esports desktop client showing 2v2 and 3v3 party slots, friends list, and a clean monochrome "FIND MATCH" button. The button clicks smoothly and transforms into a sleek circular Ready-Check countdown ring. Crisp white text: "ONE-CLICK QUEUE. SOLO OR DUO."
+```
 
-SAHNE AKIŞI:
-1. Açılış: Mat siyah ekranda keskin bir ışık çizgisiyle geometrik beyaz "RLRC" monogramı belirir. Ekranda: "ADİL REKABET. SIFIR TAVİZ."
-2. Masaüstü İstemcisi: 4 bölgeli koyu tema Windows masaüstü istemcisi üzerinde 15 derece açılı sinematik kamera kayışı (2v2/3v3 Solo & Duo parti kartları, canlı ping "18 ms", sağda arkadaş listesi). "FIND MATCH" butonuna tıklanır ve keskin bir Ready-Check geri sayım halkası açılır.
-3. EAC-Güvenli Derin Doğrulama: Şeffaf cam katmandan geçerek 30Hz telemetri veri dalgalarının ve SHA-256 doğrulama bloklarının eşleşmesi; mat yeşil mühür: "30Hz REPLAY VERIFIED — ZERO MEMORY INJECTION".
-4. Anti-Smurf & Donanım Kalkanı: 5 bileşenli donanım/TPM kilit halkalarının kilitlenerek kırmızı bir sızma dalgasını engellemesi. Ekranda: "ANTI-SMURF. HWID KORUMALI."
-5. Level 1–10 Yükseliş ve Kapanış: Minimalist OpenSkill Elo göstergesinin Level 1'den Level 10 Challenger'a çıkışı; finalde temiz "RLRC" logosu, "ÜCRETSİZ REKABET — WINDOWS 10/11 PC" alt başlığı ve alt kenarda ince yasal feragatname.
+### Klip 3 (00:16–00:24) — Güven: Adil Maçlar, Anti-Smurf & Özel Ses
+```text
+Cinematic 8-second 4K 16:9 sleek software feature showcase. Style lock: matte obsidian dark carbon (#111113), 1px translucent glass borders, monochrome off-white (#ECECEC) typography, muted sage green (#6B9E78) check accents, calm studio lighting, zero neon glow.
+Three minimalist dark frosted glass cards glide smoothly past the camera one by one with crisp geometric icons: Card 1 shows a clean shield with "FAIR MATCHES. NO SMURFS.", Card 2 shows a clean checkmark with "AUTO-VERIFIED RESULTS", Card 3 shows a subtle lock and audio wave with "BUILT-IN VOICE. PRIVACY FIRST." Ultra-sharp typography, quiet luxury esports feel.
+```
 
-YASAKLAR:
-- Hiçbir telifli oyun arabası, stadyum, top veya üçüncü taraf oyun/yayıncı logosu kullanma.
-- Aşırı neon cyberpunk parlaması, karmaşık grafikler veya emoji kullanma.
+### Klip 4 (00:24–00:32) — Yükseliş & Kapanış CTA
+```text
+Cinematic 8-second 4K 16:9 commercial finale. Style lock: matte obsidian dark carbon (#111113), 1px translucent glass borders, monochrome off-white (#ECECEC) typography, subtle warm amber (#C89D66) highlight, calm studio lighting, zero neon glow.
+A minimalist rank bar climbs smoothly from Level 1 to Level 10 Challenger, then pulls back into a clean matte charcoal studio space. The bold geometric white wordmark "RLRC" locks dead-center above a thin horizontal line. Clean subtitle fades in: "FREE SEASONS. REAL COMPETITION. WINDOWS PC." Final frame holds steady for 2 seconds.
 ```
 
 ---
 
-## Bölüm 3 — 48 Saniyelik Tam Lansman Filmi (6 Adet 8 Saniyelik Veo / Gemini Sahnesi)
+## Bölüm 3 — Sade Seslendirme (Voiceover) & Müzik
 
-Her sahneyi ayrı ayrı üretip kurguda birleştirmek, Gemini/Veo'da en yüksek tipografi ve görsel tutarlılığını verir.
+**Müzik:** Sade, ritmik, modern dark electronic (120 BPM). Abartılı efekt yok; temiz bas vuruşları ve yumuşak UI tık sesleri.
 
-### Sahne 1 (00:00–00:08) — Açılış & Marka Kimliği
-```text
-Cinematic 4K 16:9 tech commercial opener, 8 seconds. Pitch-black matte carbon surface (#111113) with ultra-thin architectural hairline light lines sweeping horizontally. The minimalist geometric off-white typography "RLRC" emerges cleanly from subtle frosted obsidian glass with razor-sharp focus and calm authority. Subtle metallic pulse lighting, zero neon clutter, Swiss industrial precision aesthetic. Clean, crisp subtitle fades in below: "BUILT FOR REAL COMPETITION."
-```
+### Türkçe Seslendirme (32 Saniye)
+- **00:00–00:08:** *"Artık sohbet kanallarında maç ve takım arkadaşı aramak zorunda değilsin."*
+- **00:08–00:16:** *"RLRC ile tek tıkla sıraya gir. İster tek, ister duo — saniyeler içinde hazır."*
+- **00:16–00:24:** *"Smurf yok, karmaşa yok. Otomatik doğrulanan adil maçlar ve gizlilik odaklı dahili takım sesi."*
+- **00:24–00:32:** *"Seviyeni yükselt, ücretsiz ödüllü sezonlarda yarış. RLRC — Sadece oyna."*
 
-### Sahne 2 (00:08–00:16) — `100vh` Masaüstü İstemcisi, Parti & Ready-Check
-```text
-Cinematic 4K 16:9 UI motion showcase, 8 seconds. Smooth isometric camera glide across a sleek dark obsidian glass Windows desktop esports app (#111113 background, 1px hairline borders, monochrome #ECECEC controls). Two vertical player party cards lock into a 2v2 queue with crisp monospace ping readout "18 ms" in muted steel blue (#7C98B3). A monochrome "FIND MATCH" button depresses smoothly; the entire screen shifts cleanly into a high-contrast circular Ready-Check countdown ring ticking down with calm tactical precision. Zero neon glow, ultra-sharp glass UI.
-```
-
-### Sahne 3 (00:16–00:24) — EAC-Güvenli 30Hz `.replay` Doğrulama Motoru
-```text
-Cinematic 4K 16:9 abstract engineering visualization, 8 seconds. Camera pushes through translucent matte dark glass layers showing clean white 30Hz waveform telemetry streams and structured binary data packets locking into place in real time. A dual-layer check bar scans header data against network frames and turns muted sage green (#6B9E78) with a crisp geometric checkmark. Minimalist monospace HUD text appears: "30Hz FRAME VERIFIED" and "ZERO MEMORY INJECTION". Calm, authoritative, high-trust technical aesthetic.
-```
-
-### Sahne 4 (00:24–00:32) — 5-Bileşenli HWID/TPM & Anti-Smurf Kalkanı
-```text
-Cinematic 4K 16:9 cybersecurity motion graphics, 8 seconds. Five precision-machined dark carbon concentric rings engraved with subtle hairline ticks rotate smoothly and lock tightly around a central obsidian core, representing multi-component hardware verification. A distorted muted crimson interference wave (#C97064) hits the outer shield and cleanly dissipates on impact without penetrating. Crisp off-white geometric text slides in: "5-COMPONENT HWID SHIELD. ANTI-SMURF GATE." Minimalist lighting, no cyberpunk clichés.
-```
-
-### Sahne 5 (00:32–00:40) — OpenSkill Level 1–10, Sıfır Kayıtlı Takım Sesi & Ödüllü Sezonlar
-```text
-Cinematic 4K 16:9 esports progression showcase, 8 seconds. A clean horizontal dark glass dashboard glides past the camera: on the left, a minimalist monospace OpenSkill Elo counter climbs smoothly with tabular numerals toward "LEVEL 10 — CHALLENGER" highlighted in muted warm amber (#C89D66); on the right, a subtle encrypted team voice waveform pulses cleanly with a small lock icon labeled "ZERO VOICE RECORDING". Sleek, quiet luxury esports UI design, ultra-clean depth of field.
-```
-
-### Sahne 6 (00:40–00:48) — Kapanış & Harekete Geçirici Mesaj (CTA)
-```text
-Cinematic 4K 16:9 commercial end-card, 8 seconds. Smooth pull-back from frosted obsidian glass panels into a calm matte charcoal studio space (#111113). The bold geometric off-white wordmark "RLRC" locks dead-center with a crisp hairline horizontal rule underneath. Clean typography fades in below: "FREE TO COMPETE. WINDOWS 10/11 PC." followed by "JOIN THE CLOSED BETA". At the very bottom edge, ultra-clean tiny subtle muted grey disclaimer line. Final frame holds steady for 2 seconds.
-```
+### İngilizce Seslendirme (32 Seconds)
+- **00:00–00:08:** *"Stop hunting for teammates in crowded chat channels."*
+- **00:08–00:16:** *"With RLRC, queue solo or duo in one click and get straight into the match."*
+- **00:16–00:24:** *"No smurfs. Auto-verified fair games. Built-in team voice with privacy first."*
+- **00:24–00:32:** *"Climb to Level 10 in free seasonal ladders. RLRC — Just play."*
 
 ---
 
-## Bölüm 4 — Seslendirme (Voiceover) & Ses Tasarımı Rehberi
+## Bölüm 4 — Yayın Açıklaması Yasal Notu
 
-### Müzik & Ses Tasarımı (SFX)
-- **Müzik Tarzı:** Minimal Dark Electronic / Industrial Precision (118–124 BPM). Gürültülü dubstep veya ucuz EDM drop yerine derin, kontrollü sub-bass vuruşları, temiz analog synth pulse ve yüksek gerilimli sakin bir ritim.
-- **SFX Dokunuşları:**
-  - `00:00`: Keskin kamera obtüratörü / mat metal kilit sesi.
-  - `00:12`: Yumuşak mekanik UI tıkı + temiz, tiz olmayan Ready-Check nabız sesi.
-  - `00:20`: Düşük frekanslı tarama ve temiz doğrulama onay tonu.
-  - `00:28`: Ağır mekanik kilit kapanma sesi (5 bileşenli HWID).
-  - `00:42`: Derin sub-bass final darbesi ve temiz sessizlik.
-
-### Türkçe Seslendirme Metni (48 Saniye — Sakin, Ciddi, Otoriter Ton)
-- **00:00–00:08:** *"Rekabet, şansa bırakılamaz."*
-- **00:08–00:16:** *"RLRC ile tanış. 2v2 ve 3v3 için sıfırdan tasarlanmış, yüksek hassasiyetli PC masaüstü istemcisi."*
-- **00:16–00:24:** *"Oyun belleğine sıfır müdahale. Her maç, 30Hz ağ kareleriyle sunucu tarafında derinlemesine doğrulanır."*
-- **00:24–00:32:** *"Beş bileşenli donanım koruması ve akıllı anti-smurf kapısıyla adil olmayanlara yer yok."*
-- **00:32–00:40:** *"Saf galibiyet odaklı OpenSkill derecelendirmesi, sıfır ses kayıtlı takım iletişimi ve herkese ücretsiz ödüllü sezonlar."*
-- **00:40–00:48:** *"RLRC. Adil rekabet, sıfır taviz."*
-
-### İngilizce Seslendirme Metni (48 Seconds — Calm, Authoritative Tone)
-- **00:00–00:08:** *"Real competition leaves nothing to chance."*
-- **00:08–00:16:** *"Meet RLRC. A precision-engineered PC desktop client built for 2v2 and 3v3 ranked play."*
-- **00:16–00:24:** *"Zero memory injection. Every match is verified server-side down to the 30Hz network frames."*
-- **00:24–00:32:** *"Backed by five-component hardware protection and a strict anti-smurf gate."*
-- **00:32–00:40:** *"Pure win-loss OpenSkill ratings, zero-recording team voice, and free-to-compete seasonal rewards."*
-- **00:40–00:48:** *"RLRC. Fair competition. Zero compromise."*
-
----
-
-## Bölüm 5 — Yayın Öncesi Yasal Feragatname (Alt Yazı / Açıklama Metni)
-
-Video açıklamasında ve kapanış ekranının alt kenarında şu metnin yer alması önerilir:
-
-- **TR:** `RLRC bağımsız bir topluluk platformudur; Epic Games, Inc. veya bağlı kuruluşları ile ilişkili değildir ve onlar tarafından desteklenmemektedir.`
-- **EN:** `RLRC is an independent community platform and is not affiliated with, endorsed, or sponsored by Epic Games, Inc. or its subsidiaries.`
+- **TR:** `RLRC bağımsız bir topluluk platformudur; Epic Games, Inc. veya bağlı kuruluşları ile ilişkili değildir.`
+- **EN:** `RLRC is an independent community platform and is not affiliated with or endorsed by Epic Games, Inc.`
